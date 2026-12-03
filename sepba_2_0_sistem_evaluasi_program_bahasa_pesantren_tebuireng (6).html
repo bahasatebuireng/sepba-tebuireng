@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEPBA 2.0 — Sistem Evaluasi Program Bahasa Pesantren Tebuireng (2025–2028)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .gradient-tebuireng {
+      background: linear-gradient(135deg, #064e3b 0%, #0f3d3e 52%, #1e1b4b 100%);
+    }
+    .card-shadow { box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06); }
+    .logo-badge {
+      background: rgba(255, 255, 255, 0.98);
+      border: 1.5px solid rgba(234, 179, 8, 0.65);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .print-only { display: block !important; }
+      body.printing-sop .global-print-header { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- PRINT HEADER (Khusus Cetak Laporan Resmi) -->
+  <div class="hidden print-only global-print-header border-b-2 border-slate-800 pb-4 mb-6 px-6 pt-4">
+    <div class="flex items-center gap-4">
+      <div class="w-16 h-16 flex items-center justify-center shrink-0" data-logo-slot="elp"></div>
+      <div>
+        <p class="text-xs font-bold tracking-widest uppercase text-emerald-800">Pondok Pesantren Tebuireng Jombang</p>
+        <h1 class="text-xl font-extrabold text-slate-900">Tim Penggiat Bahasa (ELP Tebuireng)</h1>
+        <p class="text-xs text-slate-600">Laporan Audit &amp; Evaluasi Program Bahasa Asing (Periode 2025–2028)</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN NAVBAR WITH SINGLE OFFICIAL ELP LOGO -->
+  <header class="gradient-tebuireng text-white shadow-lg sticky top-0 z-40 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Brand & Official ELP Logo -->
+        <div class="flex items-center gap-3.5">
+          <div class="logo-badge rounded-xl p-1.5 w-14 h-14 flex items-center justify-center shrink-0" title="Logo Tim Penggiat Bahasa — ELP Tebuireng" data-logo-slot="elp"></div>
+
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40">
+                SEPBA 2.0 • ELP TEBUIRENG
+              </span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/30">
+                Periode 2025–2028
+              </span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight mt-0.5">
+              Sistem Evaluasi Program Bahasa Pesantren Tebuireng
+            </h1>
+            <p class="text-xs text-slate-300 hidden sm:block">
+              Tim Penggiat Bahasa • Instrumen Terstandar, Analitik 16 Unit &amp; Cloud Connector
+            </p>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs & Live Counter -->
+        <div class="flex flex-wrap items-center gap-2">
+          <nav class="flex flex-wrap bg-white/10 backdrop-blur-sm p-1 rounded-xl border border-white/15 gap-1">
+            <button onclick="switchTab('dashboard')" id="tab-dashboard" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-amber-400 text-slate-950 shadow">
+              📊 Dashboard
+            </button>
+            <button onclick="switchTab('form')" id="tab-form" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-white hover:bg-white/10">
+              📝 Form V2.0
+            </button>
+            <button onclick="switchTab('santri')" id="tab-santri" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-white hover:bg-white/10">
+              🎓 Suara Santri
+            </button>
+            <button onclick="switchTab('sop')" id="tab-sop" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-white hover:bg-white/10">
+              📘 SOP &amp; Rubrik
+            </button>
+            <button onclick="switchTab('audit')" id="tab-audit" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-white hover:bg-white/10">
+              🔍 Audit V1–V2
+            </button>
+          </nav>
+          <div class="hidden xl:flex items-center gap-2 bg-black/25 px-3 py-1.5 rounded-xl border border-white/10 text-xs">
+            <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span>Laporan: <strong id="header-total-reports" class="text-amber-300">204</strong></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: DASHBOARD ANALITIK MULTI-TAHUN (2025–2028)         -->
+    <!-- ========================================================= -->
+    <section id="view-dashboard" class="space-y-6">
+      <!-- Filter & Control Bar -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 card-shadow border border-slate-200/80 flex flex-col gap-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-lg font-extrabold text-slate-900">Analitik Kinerja Program Bahasa Lintas Unit</h2>
+              <span id="storage-badge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                💾 Tersimpan Lokal (localStorage)
+              </span>
+            </div>
+            <p class="text-xs text-slate-500">Data terintegrasi 16 unit pendidikan Tebuireng (2025: 85 laporan, 2026: 119 laporan, 2027–2028: siap input V2.0)</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Filter Tahun</label>
+              <select id="filter-year" onchange="renderDashboard()" class="text-xs sm:text-sm font-semibold border border-slate-300 rounded-xl px-3 py-2 bg-slate-50 focus:ring-2 focus:ring-emerald-600">
+                <option value="ALL">Semua Tahun (2025–2028)</option>
+                <option value="2025">Tahun 2025 (85 Laporan)</option>
+                <option value="2026">Tahun 2026 (119 Laporan)</option>
+                <option value="2027">Tahun 2027 (Input V2.0)</option>
+                <option value="2028">Tahun 2028 (Input V2.0)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Fokus Metrik</label>
+              <select id="filter-metric" onchange="renderDashboard()" class="text-xs sm:text-sm font-semibold border border-slate-300 rounded-xl px-3 py-2 bg-slate-50 focus:ring-2 focus:ring-emerald-600">
+                <option value="efektivitas">Indeks Efektivitas Program (%)</option>
+                <option value="lingk">Keaktifan Siswa di Lingkungan (%)</option>
+                <option value="kelas">Keaktifan Siswa di Kelas/Kamar (%)</option>
+                <option value="guru">Keteladanan Guru &amp; Pembina (%)</option>
+                <option value="kary">Partisipasi Karyawan (%)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Data Management & Cloud Connector Toolbar -->
+        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="openCloudModal()" class="px-3 py-1.5 rounded-xl bg-indigo-900 hover:bg-indigo-950 text-white font-bold shadow-sm transition flex items-center gap-1.5">
+              🔗 Konektor Google Sheets (Apps Script)
+            </button>
+            <button onclick="exportDashboardCSV()" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold shadow-sm transition">
+              ⬇ Ekspor CSV
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="exportFullBackupJSON()" class="px-3 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold transition">
+              📦 Ekspor Backup JSON
+            </button>
+            <label class="cursor-pointer px-3 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold transition">
+              📥 Impor Backup JSON
+              <input type="file" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)" />
+            </label>
+            <button onclick="openResetModal()" class="px-3 py-1.5 rounded-xl border border-rose-200 hover:bg-rose-50 text-rose-700 font-bold transition">
+              ↺ Reset ke Data Awal (204 Laporan)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty Year Callout Banner -->
+      <div id="empty-year-banner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span class="text-2xl">📅</span>
+          <div>
+            <h3 class="text-sm font-bold text-amber-950" id="empty-year-title">Belum Ada Laporan Masuk untuk Tahun Terpilih</h3>
+            <p class="text-xs text-amber-800">Gunakan Form Evaluasi V2.0 untuk mulai menginput pelaporan bulanan tahun 2027 atau 2028. Data otomatis tersimpan dan dapat disinkronkan ke Google Sheets.</p>
+          </div>
+        </div>
+        <button onclick="goToFormWithYear()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold shrink-0">
+          + Input Laporan Tahun Ini
+        </button>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-200/80">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Laporan Valid</span>
+            <span class="p-2 rounded-lg bg-emerald-50 text-emerald-700 text-sm">📑</span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="kpi-reports" class="text-3xl font-extrabold text-slate-900">204</span>
+            <span id="kpi-reports-sub" class="text-xs font-semibold text-emerald-700">16 Unit Aktif</span>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1" id="kpi-year-split">2025: 85 • 2026: 119 • 2027–28: 0</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-200/80">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Rata-Rata Keterlaksanaan</span>
+            <span class="p-2 rounded-lg bg-indigo-50 text-indigo-700 text-sm">🎯</span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="kpi-efektivitas" class="text-3xl font-extrabold text-indigo-950">70.1%</span>
+            <span id="kpi-skor-raw" class="text-xs font-semibold text-slate-500">(3.51 / 5.00)</span>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1" id="kpi-freq-breakdown">Harian 3.56 • Mingguan 3.79 • Bulanan 3.17</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-200/80">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Keaktifan Siswa (Lingk.)</span>
+            <span class="p-2 rounded-lg bg-amber-50 text-amber-700 text-sm">🗣️</span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="kpi-siswa" class="text-3xl font-extrabold text-slate-900">56.3%</span>
+            <span id="kpi-kelas-sub" class="text-xs font-semibold text-amber-700">Kelas: 59.2%</span>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1">Korelasi kuat dengan keteladanan dewasa</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-200/80">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Ekosistem Guru &amp; Karyawan</span>
+            <span class="p-2 rounded-lg bg-rose-50 text-rose-700 text-sm">🏫</span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="kpi-guru" class="text-3xl font-extrabold text-slate-900">57.6%</span>
+            <span id="kpi-kary-sub" class="text-xs font-semibold text-rose-600">Karyawan: 33.2%</span>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1">Karyawan r=0.597 terhadap siswa lingkungan</p>
+        </div>
+      </div>
+
+      <!-- Charts Row 1 -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-2xl p-5 card-shadow border border-slate-200/80">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900" id="chart-unit-title">Perbandingan Performa 16 Unit Pendidikan</h3>
+              <p class="text-xs text-slate-500">Klik baris unit pada tabel di bawah untuk melihat kartu diagnostik detail</p>
+            </div>
+          </div>
+          <div class="h-80">
+            <canvas id="unitChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-200/80 flex flex-col justify-between">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">Ekosistem Bi'ah Lughawiyah</h3>
+            <p class="text-xs text-slate-500 mb-3">Kesenjangan keaktifan antar-aktor di lingkungan pesantren</p>
+            <div class="h-60">
+              <canvas id="ecosystemChart"></canvas>
+            </div>
+          </div>
+          <div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+            <strong>Insight SLA:</strong> Partisipasi karyawan (33.2%) berkorelasi r = 0.597 terhadap interaksi bahasa santri di area publik.
+          </div>
+        </div>
+      </div>
+
+      <!-- Monthly Trend Line Chart (Jan–Des) -->
+      <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-200/80">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900" id="monthly-chart-title">Tren Dinamika Bulanan (Januari – Desember)</h3>
+            <p class="text-xs text-slate-500">Data empiris bulanan 2025 &amp; 2026 serta akumulasi otomatis laporan V2.0 tahun 2027–2028</p>
+          </div>
+          <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+            Menampilkan Efektivitas Program, Siswa Lingkungan, Guru &amp; Karyawan
+          </span>
+        </div>
+        <div class="h-72">
+          <canvas id="monthlyTrendChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Charts Row 3: Kendala & Blind Spot Keterampilan -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-200/80">
+          <h3 class="text-sm font-extrabold text-slate-900">Peta Kendala Struktural (Frekuensi Kemunculan)</h3>
+          <p class="text-xs text-slate-500 mb-3">Dominasi isu disiplin siswa &amp; bentrok jadwal menandakan perlunya reformasi kurikulum komunikatif</p>
+          <div class="h-64">
+            <canvas id="kendalaChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-200/80">
+          <h3 class="text-sm font-extrabold text-slate-900">Distribusi Fokus Keterampilan Bahasa (Audit V1)</h3>
+          <p class="text-xs text-slate-500 mb-3"><em>Reading/Qira'ah</em> (0%) tidak terakomodasi di V1 — telah diperbaiki pada Form V2.0</p>
+          <div class="h-64">
+            <canvas id="skillChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Unit Table -->
+      <div class="bg-white rounded-2xl card-shadow border border-slate-200/80 overflow-hidden">
+        <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">Rincian Evaluasi Per Unit Pendidikan (2025–2028)</h3>
+            <p class="text-xs text-slate-500">Klik nama unit untuk membuka kartu diagnostik &amp; rekomendasi intervensi</p>
+          </div>
+          <input type="text" id="search-unit" oninput="renderDashboard()" placeholder="Cari unit pendidikan..." class="text-xs border border-slate-300 rounded-xl px-3 py-2 w-full sm:w-64 focus:ring-2 focus:ring-emerald-600" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-[11px] font-bold uppercase text-slate-500 border-b border-slate-200">
+                <th class="py-3 px-4">Unit Pendidikan</th>
+                <th class="py-3 px-3 text-center">Laporan (25/26/27/28)</th>
+                <th class="py-3 px-3 text-center">Harian</th>
+                <th class="py-3 px-3 text-center">Mingguan</th>
+                <th class="py-3 px-3 text-center">Bulanan</th>
+                <th class="py-3 px-3 text-center">Efektivitas</th>
+                <th class="py-3 px-3 text-center">Siswa (Kls/Lingk)</th>
+                <th class="py-3 px-3 text-center">Guru / Karyawan</th>
+              </tr>
+            </thead>
+            <tbody id="unit-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: FORM EVALUASI V2.0 (WIZARD 5 LANGKAH)              -->
+    <!-- ========================================================= -->
+    <section id="view-form" class="hidden max-w-4xl mx-auto space-y-6">
+      <div class="bg-white rounded-2xl p-6 card-shadow border border-slate-200/80">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 shrink-0 flex items-center justify-center" data-logo-slot="elp"></div>
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">
+                Instrumen Terstandar V2.0 (2025–2028)
+              </span>
+              <h2 class="text-lg font-extrabold text-slate-900 mt-0.5">Laporan Bulanan Evaluasi Program Bahasa</h2>
+              <p class="text-xs text-slate-500">Tim Penggiat Bahasa (ELP) — Pondok Pesantren Tebuireng</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <span class="text-xs font-bold text-slate-400">Langkah <span id="step-indicator" class="text-emerald-700 text-sm">1</span> dari 5</span>
+            <div class="w-36 h-2 bg-slate-100 rounded-full mt-1 overflow-hidden">
+              <div id="step-progress" class="h-full bg-emerald-600 transition-all duration-300" style="width: 20%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <form id="eval-form" onsubmit="submitFormV2(event)" class="mt-6 space-y-6">
+          <!-- STEP 1 -->
+          <div id="form-step-1" class="form-step space-y-4">
+            <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-emerald-700 text-white text-xs flex items-center justify-center">1</span>
+              Identitas Pelapor &amp; Periode Pelaporan (Validasi Terkunci)
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Pelapor *</label>
+                <input type="text" id="f-nama" required placeholder="Contoh: Ust. Ahmad Fauzi, M.Pd." class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-emerald-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Email Aktif *</label>
+                <input type="email" id="f-email" required placeholder="nama@tebuireng.ac.id" class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-emerald-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Jabatan *</label>
+                <select id="f-jabatan" required class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2.5 bg-white">
+                  <option value="Koordinator Bahasa">Koordinator Bahasa</option>
+                  <option value="Anggota Tim Bahasa Guru/Pembina">Anggota Tim Bahasa / Pembina</option>
+                  <option value="Kepala Sekolah/Madrasah">Kepala Sekolah / Madrasah / Pondok</option>
+                  <option value="Wakil Kepala">Wakil Kepala</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Unit Pendidikan *</label>
+                <select id="f-unit" required class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2.5 bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Bulan Pelaporan *</label>
+                <select id="f-bulan" required class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2.5 bg-white">
+                  <option value="Januari">Januari</option>
+                  <option value="Februari">Februari</option>
+                  <option value="Maret">Maret</option>
+                  <option value="April">April</option>
+                  <option value="Mei">Mei</option>
+                  <option value="Juni">Juni</option>
+                  <option value="Juli">Juli</option>
+                  <option value="Agustus">Agustus</option>
+                  <option value="September">September</option>
+                  <option value="Oktober">Oktober</option>
+                  <option value="November">November</option>
+                  <option value="Desember" selected>Desember</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tahun Pelaporan (2025–2028) *</label>
+                <select id="f-tahun" required class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2.5 bg-white font-bold text-emerald-900">
+                  <option value="2025">2025</option>
+                  <option value="2026">2026</option>
+                  <option value="2027">2027</option>
+                  <option value="2028" selected>2028</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <label class="block text-xs font-bold text-slate-700 mb-2">Bahasa Target yang Dikelola Unit Ini (Pemisahan Evaluasi) *</label>
+              <div class="flex flex-wrap gap-3">
+                <label class="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 cursor-pointer hover:bg-emerald-50">
+                  <input type="checkbox" id="lang-arab" checked onchange="toggleLanguageBlocks()" class="rounded text-emerald-700" />
+                  <span class="text-xs font-bold">🇸🇦 Bahasa Arab (Al-'Arabiyyah)</span>
+                </label>
+                <label class="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 cursor-pointer hover:bg-indigo-50">
+                  <input type="checkbox" id="lang-inggris" checked onchange="toggleLanguageBlocks()" class="rounded text-indigo-700" />
+                  <span class="text-xs font-bold">🇬🇧 Bahasa Inggris (English)</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 2 -->
+          <div id="form-step-2" class="form-step hidden space-y-5">
+            <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-emerald-700 text-white text-xs flex items-center justify-center">2</span>
+              Keterlaksanaan Operasional vs. Efektivitas Belajar (Per Bahasa)
+            </h3>
+            <p class="text-xs text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <strong>Perbaikan Konstruk V2.0:</strong> Skala 1–5 menggunakan interval rapat (1 = 0% Tidak Terlaksana, 2 = 1–25%, 3 = 26–50%, 4 = 51–75%, 5 = 76–100%). Jika program tidak dijadwalkan bulan ini, pilih <strong>1</strong>.
+            </p>
+
+            <div id="block-arab" class="p-4 rounded-2xl border border-emerald-200 bg-emerald-50/40 space-y-3">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-900">🇸🇦 Evaluasi Program Bahasa Arab</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Program Harian (Mufrodat/Hiwar)</label>
+                  <select id="arab-harian" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                    <option value="5">5 — Terlaksana 76–100%</option>
+                    <option value="4" selected>4 — Terlaksana 51–75%</option>
+                    <option value="3">3 — Terlaksana 26–50%</option>
+                    <option value="2">2 — Terlaksana 1–25%</option>
+                    <option value="1">1 — Tidak Terlaksana (0%)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Program Mingguan (Muhadloroh)</label>
+                  <select id="arab-mingguan" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                    <option value="5">5 — Terlaksana 76–100%</option>
+                    <option value="4" selected>4 — Terlaksana 51–75%</option>
+                    <option value="3">3 — Terlaksana 26–50%</option>
+                    <option value="2">2 — Terlaksana 1–25%</option>
+                    <option value="1">1 — Tidak Terlaksana (0%)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Program Bulanan (Musabaqah/Camp)</label>
+                  <select id="arab-bulanan" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                    <option value="5">5 — Terlaksana 76–100%</option>
+                    <option value="4">4 — Terlaksana 51–75%</option>
+                    <option value="3" selected>3 — Terlaksana 26–50%</option>
+                    <option value="2">2 — Terlaksana 1–25%</option>
+                    <option value="1">1 — Tidak Terlaksana (0%)</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Indikator Dampak Belajar Bahasa Arab (Outcome)</label>
+                <select id="arab-outcome" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                  <option value="4">Mayoritas santri (&gt;70%) mampu percakapan dasar 2 menit tanpa campur kode</option>
+                  <option value="3" selected>Sebagian santri (40–70%) mulai aktif menggunakan mufrodat baru secara spontan</option>
+                  <option value="2">Santri masih terbatas pada hafalan mufrodat pasif (&lt;40% praktik lisan)</option>
+                  <option value="1">Belum terlihat peningkatan kemampuan komunikasi Bahasa Arab</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="block-inggris" class="p-4 rounded-2xl border border-indigo-200 bg-indigo-50/40 space-y-3">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-indigo-900">🇬🇧 Evaluasi Program Bahasa Inggris</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Program Harian (Vocab/Daily Talk)</label>
+                  <select id="eng-harian" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                    <option value="5">5 — Terlaksana 76–100%</option>
+                    <option value="4" selected>4 — Terlaksana 51–75%</option>
+                    <option value="3">3 — Terlaksana 26–50%</option>
+                    <option value="2">2 — Terlaksana 1–25%</option>
+                    <option value="1">1 — Tidak Terlaksana (0%)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Program Mingguan (English Morning)</label>
+                  <select id="eng-mingguan" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                    <option value="5" selected>5 — Terlaksana 76–100%</option>
+                    <option value="4">4 — Terlaksana 51–75%</option>
+                    <option value="3">3 — Terlaksana 26–50%</option>
+                    <option value="2">2 — Terlaksana 1–25%</option>
+                    <option value="1">1 — Tidak Terlaksana (0%)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Program Bulanan (Speech/Debate/Show)</label>
+                  <select id="eng-bulanan" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                    <option value="5">5 — Terlaksana 76–100%</option>
+                    <option value="4" selected>4 — Terlaksana 51–75%</option>
+                    <option value="3">3 — Terlaksana 26–50%</option>
+                    <option value="2">2 — Terlaksana 1–25%</option>
+                    <option value="1">1 — Tidak Terlaksana (0%)</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Indikator Dampak Belajar Bahasa Inggris (Outcome)</label>
+                <select id="eng-outcome" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                  <option value="4">Mayoritas siswa (&gt;70%) percaya diri bercakap 2 menit dalam English Zone</option>
+                  <option value="3" selected>Sebagian siswa (40–70%) aktif merespons instruksi &amp; diskusi dalam Bahasa Inggris</option>
+                  <option value="2">Siswa hanya aktif saat kegiatan seremonial mingguan (&lt;40% harian)</option>
+                  <option value="1">Belum terlihat peningkatan kepercayaan diri berbahasa Inggris</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 3 -->
+          <div id="form-step-3" class="form-step hidden space-y-4">
+            <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-emerald-700 text-white text-xs flex items-center justify-center">3</span>
+              Cakupan 6 Kompetensi Bahasa (Menutup Blind Spot Literasi V1)
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <label class="p-3.5 rounded-xl border border-slate-200 hover:border-emerald-500 cursor-pointer flex items-start gap-2.5">
+                <input type="checkbox" class="skill-check mt-0.5" value="Speaking" checked />
+                <div>
+                  <span class="block text-xs font-bold text-slate-900">1. Speaking / Muhadatsah</span>
+                  <span class="text-[11px] text-slate-500">Percakapan harian, pidato, debat</span>
+                </div>
+              </label>
+              <label class="p-3.5 rounded-xl border border-slate-200 hover:border-emerald-500 cursor-pointer flex items-start gap-2.5">
+                <input type="checkbox" class="skill-check mt-0.5" value="Listening" checked />
+                <div>
+                  <span class="block text-xs font-bold text-slate-900">2. Listening / Istima'</span>
+                  <span class="text-[11px] text-slate-500">Audio native, menyimak ceramah/video</span>
+                </div>
+              </label>
+              <label class="p-3.5 rounded-xl border border-emerald-300 bg-emerald-50/40 hover:border-emerald-600 cursor-pointer flex items-start gap-2.5">
+                <input type="checkbox" class="skill-check mt-0.5" value="Reading" checked />
+                <div>
+                  <span class="block text-xs font-bold text-emerald-900">3. Reading / Qira'ah (Baru V2)</span>
+                  <span class="text-[11px] text-emerald-700">Literasi bacaan, artikel, pemahaman teks</span>
+                </div>
+              </label>
+              <label class="p-3.5 rounded-xl border border-slate-200 hover:border-emerald-500 cursor-pointer flex items-start gap-2.5">
+                <input type="checkbox" class="skill-check mt-0.5" value="Writing" />
+                <div>
+                  <span class="block text-xs font-bold text-slate-900">4. Writing / Kitabah</span>
+                  <span class="text-[11px] text-slate-500">Insya', esai, mading bahasa, jurnal</span>
+                </div>
+              </label>
+              <label class="p-3.5 rounded-xl border border-slate-200 hover:border-emerald-500 cursor-pointer flex items-start gap-2.5">
+                <input type="checkbox" class="skill-check mt-0.5" value="Vocabulary" checked />
+                <div>
+                  <span class="block text-xs font-bold text-slate-900">5. Vocabulary / Mufrodat</span>
+                  <span class="text-[11px] text-slate-500">Pengayaan kosakata kontekstual</span>
+                </div>
+              </label>
+              <label class="p-3.5 rounded-xl border border-emerald-300 bg-emerald-50/40 hover:border-emerald-600 cursor-pointer flex items-start gap-2.5">
+                <input type="checkbox" class="skill-check mt-0.5" value="Grammar" />
+                <div>
+                  <span class="block text-xs font-bold text-emerald-900">6. Grammar / Qawa'id (Baru V2)</span>
+                  <span class="text-[11px] text-emerald-700">Nahwu-Shorof fungsional &amp; struktur kalimat</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- STEP 4 -->
+          <div id="form-step-4" class="form-step hidden space-y-4">
+            <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-emerald-700 text-white text-xs flex items-center justify-center">4</span>
+              Pengukuran Keaktifan Ekosistem (Anti-Gut Feeling)
+            </h3>
+
+            <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-amber-950">⏱️ Kalkulator Sampling Observasi 10 Menit</span>
+                <span class="text-[11px] font-semibold text-amber-800">Hitung otomatis rasio interaksi</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">Total Santri Teramati (3 Titik)</label>
+                  <input type="number" id="samp-total" value="30" min="1" oninput="calcSampling()" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2 bg-white" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">Berbicara Bahasa Target</label>
+                  <input type="number" id="samp-aktif" value="21" min="0" oninput="calcSampling()" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2 bg-white" />
+                </div>
+                <button type="button" onclick="applySamplingToLingk()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold">
+                  Terapkan Hasil (<span id="samp-result">70</span>%) ke Lingkungan
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">a. Keaktifan Siswa di Kelas/Kamar (%)</label>
+                <input type="number" id="f-kelas" min="0" max="100" value="72" required class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">b. Keaktifan Siswa di Lingkungan (%)</label>
+                <input type="number" id="f-lingk" min="0" max="100" value="70" required class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">c. Keteladanan Guru &amp; Pembina (%)</label>
+                <input type="number" id="f-guru" min="0" max="100" value="68" required class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">d. Partisipasi Karyawan/Staf (%)</label>
+                <input type="number" id="f-kary" min="0" max="100" value="45" required class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Metode Pengukuran (Terkunci)</label>
+                <select id="f-metode" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2.5 bg-white">
+                  <option value="Sampling terstruktur 10 menit di 3 titik area">Sampling terstruktur 10 menit di 3 titik area</option>
+                  <option value="Catatan mahkamah/pengurus bahasa (jasus/tahkim)">Catatan mahkamah/pengurus bahasa (jasus/tahkim)</option>
+                  <option value="Observasi kelas & evaluasi mingguan terstruktur">Observasi kelas &amp; evaluasi mingguan terstruktur</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Keaktifan Pimpinan Unit (Opsi Terkunci)</label>
+                <select id="f-pimpinan" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2.5 bg-white">
+                  <option value="Kepala & Wakil Kepala Aktif Berbahasa Asing">Kepala &amp; Wakil Kepala Aktif Berbahasa Asing</option>
+                  <option value="Hanya Kepala Sekolah/Pondok yang Aktif">Hanya Kepala Sekolah/Pondok yang Aktif</option>
+                  <option value="Hanya Wakil Kepala/Pembina Senior yang Aktif">Hanya Wakil Kepala/Pembina Senior yang Aktif</option>
+                  <option value="Pimpinan Mendukung Kebijakan namun Belum Aktif Lisan">Pimpinan Mendukung Kebijakan namun Belum Aktif Lisan</option>
+                  <option value="Belum Ada Pimpinan yang Aktif">Belum Ada Pimpinan yang Aktif</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 5 -->
+          <div id="form-step-5" class="form-step hidden space-y-4">
+            <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-emerald-700 text-white text-xs flex items-center justify-center">5</span>
+              Kendala Utama, Rencana Tindak Lanjut &amp; Bukti Dokumentasi
+            </h3>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-2">Kendala Utama Bulan Ini (Pilih yang relevan)</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200"><input type="checkbox" class="kendala-check" value="disiplin" /> Kurangnya konsistensi &amp; disiplin siswa</label>
+                <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200"><input type="checkbox" class="kendala-check" value="bentrok" /> Jadwal program bentrok dengan agenda lain</label>
+                <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200"><input type="checkbox" class="kendala-check" value="teladan" /> Kurangnya teladan guru &amp; karyawan</label>
+                <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200"><input type="checkbox" class="kendala-check" value="motivasi" /> Motivasi atau minat siswa menurun</label>
+                <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200"><input type="checkbox" class="kendala-check" value="aturan" /> Peraturan belum efektif</label>
+                <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200"><input type="checkbox" class="kendala-check" value="pimpinan" /> Kurangnya dukungan pimpinan</label>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Rencana Aksi Konkret Bulan Depan *</label>
+              <textarea id="f-aksi" rows="2" required placeholder="Tuliskan langkah perbaikan spesifik berbasis evaluasi bulan ini..." class="w-full text-xs border border-slate-300 rounded-xl px-3.5 py-2"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tautan Bukti Dokumentasi / Log Kegiatan (Wajib V2.0) *</label>
+              <input type="text" id="f-bukti" required placeholder="https://drive.google.com/... atau nomor arsip logbook unit" class="w-full text-xs border border-slate-300 rounded-xl px-3.5 py-2" />
+            </div>
+          </div>
+
+          <!-- Navigation Buttons -->
+          <div class="pt-4 border-t border-slate-200 flex items-center justify-between">
+            <button type="button" id="btn-prev" onclick="changeStep(-1)" class="hidden px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">
+              ← Sebelumnya
+            </button>
+            <div class="ml-auto flex items-center gap-2">
+              <button type="button" id="btn-next" onclick="changeStep(1)" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow">
+                Lanjut →
+              </button>
+              <button type="submit" id="btn-submit" class="hidden px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold shadow">
+                ✓ Simpan Permanen &amp; Sinkronkan
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: SURVEI SUARA SANTRI (TRIANGULASI DATA)             -->
+    <!-- ========================================================= -->
+    <section id="view-santri" class="hidden max-w-5xl mx-auto space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+        <div class="lg:col-span-3 bg-white rounded-2xl p-6 card-shadow border border-slate-200/80">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full">
+            Triangulasi Perspektif Pembelajar (0% di V1 → Aktif di V2)
+          </span>
+          <h2 class="text-lg font-extrabold text-slate-900 mt-1">Survei Singkat Suara Santri (Anonim)</h2>
+          <p class="text-xs text-slate-500 mb-4">Mengukur motivasi, kecemasan berbahasa (<em>Foreign Language Anxiety</em>), dan persepsi kebermanfaatan program.</p>
+
+          <form onsubmit="submitSantriSurvey(event)" class="space-y-4 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Unit Pendidikan Santri</label>
+                <select id="s-unit" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white"></select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Tahun Pelajaran</label>
+                <select id="s-tahun" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-bold">
+                  <option value="2025">2025</option>
+                  <option value="2026">2026</option>
+                  <option value="2027">2027</option>
+                  <option value="2028" selected>2028</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">1. Seberapa percaya diri kamu berbicara Bahasa Arab/Inggris di lingkungan? (1–5)</label>
+              <input type="range" id="s-conf" min="1" max="5" value="4" oninput="this.nextElementSibling.innerText = this.value + ' / 5'" class="w-full accent-emerald-700" />
+              <span class="font-bold text-emerald-800">4 / 5</span>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">2. Apakah pendekatan pembinaan bahasa terasa mendukung (bukan sekadar hukuman)? (1–5)</label>
+              <input type="range" id="s-supp" min="1" max="5" value="4" oninput="this.nextElementSibling.innerText = this.value + ' / 5'" class="w-full accent-indigo-700" />
+              <span class="font-bold text-indigo-800">4 / 5</span>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">3. Kegiatan bahasa apa yang paling membantu kamu berani berbicara?</label>
+              <select id="s-fav" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                <option>Tutor Sebaya / Partner Bahasa</option>
+                <option>English Morning / Muhadloroh Kreatif</option>
+                <option>Mufrodat / Kosakata Kontekstual Harian</option>
+                <option>Language Camp / Debate / Drama</option>
+              </select>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-900 hover:bg-indigo-950 text-white font-bold shadow">
+              Kirim Suara Santri
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-2 bg-white rounded-2xl p-6 card-shadow border border-slate-200/80 flex flex-col justify-between">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">Rekap Triangulasi Santri</h3>
+            <p class="text-xs text-slate-500 mb-4">Pembanding objektif atas laporan pengelola program</p>
+            <div class="space-y-3">
+              <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                <span class="text-[11px] font-bold text-emerald-800">Total Responden Santri</span>
+                <div class="text-2xl font-extrabold text-emerald-950" id="santri-count">142</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200">
+                <span class="text-[11px] font-bold text-indigo-800">Indeks Kepercayaan Diri Lisan</span>
+                <div class="text-2xl font-extrabold text-indigo-950"><span id="santri-conf-avg">3.62</span> <span class="text-xs font-normal">/ 5.00</span></div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+                <span class="text-[11px] font-bold text-amber-800">Persepsi Iklim Suportif (Non-Punitif)</span>
+                <div class="text-2xl font-extrabold text-amber-950"><span id="santri-supp-avg">3.84</span> <span class="text-xs font-normal">/ 5.00</span></div>
+              </div>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-4">
+            Data tersimpan permanen di browser &amp; ikut terkirim jika Konektor Google Sheets diaktifkan.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 4: SOP & RUBRIK OBSERVASI LAPANGAN (BARS 1–5)         -->
+    <!-- ========================================================= -->
+    <section id="view-sop" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-6 card-shadow border border-slate-200/80 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
+          <div class="flex items-center gap-3.5">
+            <div class="w-14 h-14 shrink-0 flex items-center justify-center" data-logo-slot="elp"></div>
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">
+                Pedoman Standar Koordinator Bahasa Unit
+              </span>
+              <h2 class="text-lg font-extrabold text-slate-900 mt-0.5">SOP Pelaporan &amp; Rubrik Observasi Lapangan (BARS Level 1–5)</h2>
+              <p class="text-xs text-slate-500">Tim Penggiat Bahasa (ELP) — Pondok Pesantren Tebuireng Jombang</p>
+            </div>
+          </div>
+          <button onclick="printSop()" class="no-print px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow shrink-0">
+            🖨️ Cetak Buku Saku SOP
+          </button>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-900 mb-3">A. Alur Standar Operasional Pelaporan Bulanan (4 Tahap)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-700 text-white font-extrabold text-[11px]">Tahap 1 • Pekan 1–3</span>
+              <h4 class="font-extrabold text-slate-900">Logbook Keterlaksanaan</h4>
+              <p class="text-slate-600 leading-relaxed">Catat realisasi program harian, mingguan, dan bulanan secara terpisah untuk Bahasa Arab &amp; Inggris beserta dokumentasi foto/tautan.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-1.5">
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 font-extrabold text-[11px]">Tahap 2 • Pekan 4</span>
+              <h4 class="font-extrabold text-slate-900">Sampling 10 Menit (3 Titik)</h4>
+              <p class="text-slate-700 leading-relaxed">Lakukan observasi acak 10 menit di 3 titik area (teras kelas/kamar, kantin/koperasi, halaman) untuk menghitung rasio interaksi nyata.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-1.5">
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-indigo-900 text-white font-extrabold text-[11px]">Tahap 3 • Tgl 25–28</span>
+              <h4 class="font-extrabold text-slate-900">Input SEPBA V2.0</h4>
+              <p class="text-slate-700 leading-relaxed">Isi Form Evaluasi V2.0 menggunakan hasil Kalkulator Sampling, rubrik BARS, dan wajib melampirkan tautan bukti dokumentasi.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-900 text-white font-extrabold text-[11px]">Tahap 4 • Triwulanan</span>
+              <h4 class="font-extrabold text-slate-900">Triangulasi Suara Santri</h4>
+              <p class="text-slate-700 leading-relaxed">Bagikan tautan Survei Suara Santri kepada minimal 15% populasi santri unit untuk memvalidasi iklim non-punitif &amp; kepercayaan diri lisan.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-900 text-white space-y-2 text-xs">
+          <h3 class="text-sm font-extrabold text-amber-300">B. Protokol Sampling Observasi 10 Menit di 3 Titik Area (Anti-Gut Feeling)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
+            <div class="p-3 rounded-xl bg-white/10 border border-white/10">
+              <strong class="text-emerald-300 block mb-1">1. Penentuan Waktu &amp; Lokasi Acak</strong>
+              <p class="text-slate-300">Pilih 1 hari aktif di pekan ke-4 pada jam non-formal (istirahat sekolah atau ba'da Ashar). Amati 3 titik: Area Kelas/Asrama, Kantin/Koperasi, dan Selasar Utama.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-white/10 border border-white/10">
+              <strong class="text-emerald-300 block mb-1">2. Pencatatan Tally 10 Menit</strong>
+              <p class="text-slate-300">Hitung seluruh santri yang sedang terlibat percakapan (minimal 10–30 sampel), lalu beri tanda turus (<em>tally</em>) bagi santri yang menggunakan bahasa target tanpa campur kode dominan.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-white/10 border border-white/10">
+              <strong class="text-emerald-300 block mb-1">3. Konversi Otomatis di Aplikasi</strong>
+              <p class="text-slate-300">Masukkan angka ke <strong>Kalkulator Sampling</strong> pada Langkah 4 Form V2.0. Hindari pembulatan tebakan kelipatan 10 agar validitas psikometri terjaga.</p>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-900 mb-3">C. Tabel Rubrik Behaviorally Anchored Rating Scale (BARS Level 1–5)</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-800 font-bold uppercase text-[11px]">
+                  <th class="py-3 px-3 border">Dimensi Penilaian</th>
+                  <th class="py-3 px-3 border bg-rose-50 text-rose-900">Level 1 (Sangat Kurang)</th>
+                  <th class="py-3 px-3 border bg-orange-50 text-orange-900">Level 2 (Kurang)</th>
+                  <th class="py-3 px-3 border bg-amber-50 text-amber-900">Level 3 (Cukup)</th>
+                  <th class="py-3 px-3 border bg-emerald-50 text-emerald-900">Level 4 (Baik)</th>
+                  <th class="py-3 px-3 border bg-teal-50 text-teal-900">Level 5 (Sangat Baik)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr>
+                  <td class="py-3 px-3 border font-bold bg-slate-50">1. Tingkat Keterlaksanaan Program</td>
+                  <td class="py-3 px-3 border"><strong>0%:</strong> Program tidak terlaksana / vakum total bulan ini.</td>
+                  <td class="py-3 px-3 border"><strong>1–25%:</strong> Terlaksana hanya 1–2 kali sebagai formalitas.</td>
+                  <td class="py-3 px-3 border"><strong>26–50%:</strong> Terlaksana separuh jadwal; sering tergeser agenda lain.</td>
+                  <td class="py-3 px-3 border"><strong>51–75%:</strong> Mayoritas jadwal berjalan sesuai kalender unit.</td>
+                  <td class="py-3 px-3 border"><strong>76–100%:</strong> Berjalan penuh, konsisten, dan terdokumentasi rapi.</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3 border font-bold bg-slate-50">2. Keaktifan Santri (Kelas &amp; Lingkungan)</td>
+                  <td class="py-3 px-3 border"><strong>&lt;20%:</strong> Hampir seluruh interaksi memakai bahasa ibu/daerah.</td>
+                  <td class="py-3 px-3 border"><strong>20–39%:</strong> Berbahasa asing hanya saat disapa pengurus/guru.</td>
+                  <td class="py-3 px-3 border"><strong>40–59%:</strong> Aktif di jam wajib bahasa, namun kembali campur kode di luar jam.</td>
+                  <td class="py-3 px-3 border"><strong>60–79%:</strong> Mayoritas santri aktif berkomunikasi spontan di kelas &amp; asrama.</td>
+                  <td class="py-3 px-3 border"><strong>80–100%:</strong> Bahasa target menjadi kebiasaan alami lintas area publik.</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3 border font-bold bg-slate-50">3. Keteladanan Guru &amp; Pembina</td>
+                  <td class="py-3 px-3 border"><strong>&lt;20%:</strong> Guru/pembina tidak menggunakan bahasa target di luar jam ajar.</td>
+                  <td class="py-3 px-3 border"><strong>20–39%:</strong> Hanya guru bahasa tertentu yang menyapa dengan bahasa target.</td>
+                  <td class="py-3 px-3 border"><strong>40–59%:</strong> Sebagian pembina memberi instruksi harian dalam bahasa target.</td>
+                  <td class="py-3 px-3 border"><strong>60–79%:</strong> Mayoritas guru &amp; pembina konsisten menjadi model berbahasa.</td>
+                  <td class="py-3 px-3 border"><strong>80–100%:</strong> Seluruh guru &amp; pimpinan aktif berinteraksi lisan setiap hari.</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3 border font-bold bg-slate-50">4. Partisipasi Karyawan &amp; Staf</td>
+                  <td class="py-3 px-3 border"><strong>&lt;15%:</strong> Karyawan/staf belum terlibat sama sekali dalam sapaan bahasa.</td>
+                  <td class="py-3 px-3 border"><strong>15–34%:</strong> Staf memahami sapaan dasar santri namun menjawab bahasa Indonesia.</td>
+                  <td class="py-3 px-3 border"><strong>35–54%:</strong> Staf kantin/TU membalas salam &amp; ungkapan transaksi dasar.</td>
+                  <td class="py-3 px-3 border"><strong>55–74%:</strong> Karyawan aktif menggunakan <em>daily survival phrases</em> dengan santri.</td>
+                  <td class="py-3 px-3 border"><strong>75–100%:</strong> Seluruh layanan publik unit terintegrasi dalam ekosistem bahasa.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 5: AUDIT PERBANDINGAN V1 VS V2 (8 DIMENSI)            -->
+    <!-- ========================================================= -->
+    <section id="view-audit" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-6 card-shadow border border-slate-200/80">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Matriks Audit Pedagogis &amp; Psikometri: Form V1 vs. SEPBA V2.0</h2>
+            <p class="text-xs text-slate-500">Ringkasan eksekutif perbaikan instrumen evaluasi untuk pimpinan Pesantren Tebuireng</p>
+          </div>
+          <button onclick="window.print()" class="no-print px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+            🖨️ Cetak Laporan Audit
+          </button>
+        </div>
+
+        <div class="overflow-x-auto mt-4">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 font-bold uppercase text-[11px]">
+                <th class="py-3 px-4 border-b">Dimensi Evaluasi</th>
+                <th class="py-3 px-4 border-b text-rose-800">Form V1 (2025–2026)</th>
+                <th class="py-3 px-4 border-b text-emerald-800">SEPBA V2.0 (2025–2028)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr>
+                <td class="py-3 px-4 font-bold">1. Pemisahan Bahasa Target</td>
+                <td class="py-3 px-4 text-slate-600">Melebur Arab &amp; Inggris dalam satu skor tunggal</td>
+                <td class="py-3 px-4 text-slate-900 font-medium">Blok evaluasi terpisah antara <strong>Bahasa Arab</strong> dan <strong>Bahasa Inggris</strong></td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-bold">2. Cakupan Kompetensi</td>
+                <td class="py-3 px-4 text-slate-600">Hanya Speaking, Vocabulary, Listening, Writing (<em>Reading</em> 0%)</td>
+                <td class="py-3 px-4 text-slate-900 font-medium">6 kompetensi utuh: <strong>Listening, Speaking, Reading/Qira'ah, Writing, Vocabulary, Grammar/Qawa'id</strong></td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-bold">3. Konstruk Efektivitas</td>
+                <td class="py-3 px-4 text-slate-600">Mengukur keterlaksanaan operasional namun dilabeli "efektivitas"</td>
+                <td class="py-3 px-4 text-slate-900 font-medium">Memisahkan <strong>Tingkat Keterlaksanaan</strong> dan <strong>Indikator Dampak Belajar (Outcome)</strong></td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-bold">4. Objektivitas Pengukuran</td>
+                <td class="py-3 px-4 text-slate-600">55.9% mengandalkan perkiraan kasar (<em>gut feeling</em>)</td>
+                <td class="py-3 px-4 text-slate-900 font-medium"><strong>Kalkulator Sampling 10 Menit</strong> di 3 titik area dengan rasio terhitung otomatis</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-bold">5. Triangulasi Data</td>
+                <td class="py-3 px-4 text-slate-600">98% pelaksana program, 0% suara santri</td>
+                <td class="py-3 px-4 text-slate-900 font-medium">Modul <strong>Survei Suara Santri</strong> untuk validasi silang iklim belajar</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-bold">6. Validasi Periode &amp; Cloud Sync</td>
+                <td class="py-3 px-4 text-slate-600">16 format bulan campur aduk; tab Dashboard macet di 24 baris</td>
+                <td class="py-3 px-4 text-slate-900 font-medium">Dropdown bulan &amp; tahun terkunci (<strong>2025–2028</strong>) + <strong>Konektor Google Sheets</strong></td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-bold">7. Skala &amp; Konsistensi</td>
+                <td class="py-3 px-4 text-slate-600">Format teks berubah menjadi angka sehingga muncul error <code>#VALUE!</code></td>
+                <td class="py-3 px-4 text-slate-900 font-medium">Skala numerik murni 1–5 dengan interval rapat (0%, 1–25%, 26–50%, 51–75%, 76–100%)</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-bold">8. Akuntabilitas Bukti</td>
+                <td class="py-3 px-4 text-slate-600">45.6% kosong bukti kegiatan &amp; 62.7% kosong tautan dokumentasi</td>
+                <td class="py-3 px-4 text-slate-900 font-medium">Validasi wajib tautan dokumentasi atau nomor arsip logbook bulanan</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- UNIT DIAGNOSTIC MODAL -->
+  <div id="unit-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase text-emerald-700">Kartu Diagnostik Unit</span>
+          <h3 id="modal-unit-name" class="text-lg font-extrabold text-slate-900">Nama Unit</h3>
+        </div>
+        <button onclick="closeUnitModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
+      </div>
+      <div id="modal-unit-body" class="space-y-3 text-xs"></div>
+      <div class="pt-3 border-t border-slate-200 flex justify-end">
+        <button onclick="closeUnitModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESET CONFIRMATION MODAL (No browser confirm()) -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-start gap-3">
+        <span class="text-2xl">⚠️</span>
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Reset Data ke Kondisi Awal?</h3>
+          <p class="text-xs text-slate-600 mt-1">Tindakan ini akan menghapus seluruh input baru yang tersimpan di penyimpanan lokal peramban dan mengembalikan data awal 204 laporan (2025–2026).</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">Batal</button>
+        <button onclick="confirmResetLocalData()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Ya, Reset Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLOUD CONNECTOR MODAL (GOOGLE APPS SCRIPT) -->
+  <div id="cloud-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase text-indigo-700">Integrasi Google Sheets Pusat</span>
+          <h3 class="text-lg font-extrabold text-slate-900">Konektor Google Apps Script (SEPBA 2.0)</h3>
+        </div>
+        <button onclick="closeCloudModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">URL Web App Google Apps Script (Endpoint POST)</label>
+          <input type="url" id="cloud-url" value="https://script.google.com/macros/s/AKfycbxdrq1RKI2_gs6eBeDX1Urb7JaBhOqKJHUDzcvBY4UZS26JGMznMJDDQ3DS8Zk6DHOO/exec" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-emerald-600" />
+          <p class="text-[11px] text-slate-500 mt-1">Jika URL diisi, setiap pengiriman <strong>Form V2.0</strong> dan <strong>Suara Santri</strong> akan otomatis dikirim ke Google Sheets Anda sekaligus tersimpan di <code>localStorage</code>.</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button onclick="saveAndTestConnector()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold shadow">
+            💾 Simpan &amp; Uji Koneksi
+          </button>
+          <button onclick="copyGASCode()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold">
+            📋 Salin Kode Apps Script (Code.gs)
+          </button>
+        </div>
+
+        <div>
+          <span class="block font-extrabold text-slate-800 mb-1">Kode Lengkap <code>Code.gs</code> (Otomatis Membuat Tab <code>Laporan_SEPBA_V2</code> &amp; <code>Suara_Santri</code>):</span>
+          <pre id="gas-code-block" class="bg-slate-950 text-emerald-300 p-3.5 rounded-xl text-[11px] overflow-x-auto leading-relaxed">function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var payload = JSON.parse(e.postData.contents);
+  var type = payload.type || 'laporan';
+
+  if (type === 'santri') {
+    var sSheet = ss.getSheetByName('Suara_Santri') || ss.insertSheet('Suara_Santri');
+    if (sSheet.getLastRow() === 0) {
+      sSheet.appendRow(['Timestamp', 'Unit_Pendidikan', 'Tahun', 'Skor_Kepercayaan_Diri', 'Skor_Iklim_Suportif', 'Kegiatan_Favorit']);
+    }
+    sSheet.appendRow([new Date(), payload.unit, payload.tahun, payload.conf, payload.supp, payload.fav]);
+  } else {
+    var lSheet = ss.getSheetByName('Laporan_SEPBA_V2') || ss.insertSheet('Laporan_SEPBA_V2');
+    if (lSheet.getLastRow() === 0) {
+      lSheet.appendRow(['Timestamp', 'Nama_Pelapor', 'Email', 'Jabatan', 'Unit_Pendidikan', 'Bulan', 'Tahun', 'Skor_Harian', 'Skor_Mingguan', 'Skor_Bulanan', 'Siswa_Kelas_%', 'Siswa_Lingk_%', 'Guru_%', 'Karyawan_%', 'Metode_Ukur', 'Keaktifan_Pimpinan', 'Kendala', 'Rencana_Aksi', 'Tautan_Bukti']);
+    }
+    lSheet.appendRow([new Date(), payload.nama, payload.email, payload.jabatan, payload.unit, payload.bulan, payload.tahun, payload.harian, payload.mingguan, payload.bulanan, payload.kelas, payload.lingk, payload.guru, payload.kary, payload.metode, payload.pimpinan, payload.kendala, payload.aksi, payload.bukti]);
+  }
+
+  return ContentService.createTextOutput(JSON.stringify({ status: 'success' })).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-200 flex justify-end">
+        <button onclick="closeCloudModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-900 text-xs font-bold">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-amber-400/50 flex items-center gap-2.5 text-xs font-semibold">
+    <span class="text-amber-400 text-base">✓</span>
+    <span id="toast-msg">Tersimpan</span>
+  </div>
+
+  <!-- FOOTER WITH SINGLE OFFICIAL ELP LOGO & CUSTOM LOGO UPLOAD -->
+  <footer class="bg-slate-900 text-slate-300 border-t border-slate-800 mt-12 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="logo-badge rounded-lg p-1 w-11 h-11 flex items-center justify-center shrink-0" data-logo-slot="elp"></div>
+        <div>
+          <p class="text-xs font-bold text-white">Tim Penggiat Bahasa (ELP) — Pondok Pesantren Tebuireng</p>
+          <p class="text-[11px] text-slate-400">SEPBA 2.0 • Sistem Evaluasi &amp; Pengembangan Program Bahasa (2025–2028)</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-center sm:justify-end gap-2 text-[11px]">
+        <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold transition">
+          🖼️ Unggah Logo ELP
+          <input type="file" accept="image/*" class="hidden" onchange="uploadCustomLogo(event)" />
+        </label>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. EMBEDDED OFFICIAL ELP LOGO & EMPIRICAL DATASET (2025–2028)
+    // =========================================================================
+    const SVG_LOGO_ELP = `
+      <svg viewBox="0 0 190 185" class="w-full h-full object-contain" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Tim Penggiat Bahasa ELP Tebuireng">
+        <!-- Slanted Left & Bottom-Left Purple Ribbon -->
+        <polygon points="73,16 83,35 28,163 63,163 59,173 10,173" fill="#352375"/>
+        <!-- Tilted Yellow Text: Tim Penggiat Bahasa -->
+        <text x="48" y="96" transform="rotate(-66 48 96)" text-anchor="middle" fill="#FACC15" font-family="sans-serif" font-weight="800" font-size="10.2" letter-spacing="0.3">Tim Penggiat Bahasa</text>
+        <!-- Main White Triangle -->
+        <polygon points="103,8 178,156 35,156" fill="#FFFFFF" stroke="#111827" stroke-width="2.5" stroke-linejoin="round"/>
+        <!-- Purple Globe -->
+        <circle cx="104" cy="105" r="28" fill="#3B2882"/>
+        <ellipse cx="104" cy="105" rx="14" ry="28" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+        <line x1="76" y1="105" x2="132" y2="105" stroke="#FFFFFF" stroke-width="1.5"/>
+        <path d="M80,92 Q104,98 128,92" fill="none" stroke="#FFFFFF" stroke-width="1.4"/>
+        <path d="M80,118 Q104,112 128,118" fill="none" stroke="#FFFFFF" stroke-width="1.4"/>
+        <!-- Open Book -->
+        <path d="M62,126 L104,132 L146,126 L146,151 L104,155 L62,151 Z" fill="#111827"/>
+        <path d="M66,122 L104,129 L104,150 L66,146 Z" fill="#FFFFFF" stroke="#111827" stroke-width="1.3"/>
+        <path d="M142,122 L104,129 L104,150 L142,146 Z" fill="#FFFFFF" stroke="#111827" stroke-width="1.3"/>
+        <!-- Tall Golden Fountain Pen Nib -->
+        <path d="M104,14 L110,94 L115,122 L104,145 L93,122 L98,94 Z" fill="#FACC15" stroke="#111827" stroke-width="1.3"/>
+        <path d="M97,94 Q104,102 111,94 L112,101 Q104,109 96,101 Z" fill="#111827"/>
+        <line x1="104" y1="114" x2="104" y2="145" stroke="#111827" stroke-width="1.3"/>
+        <circle cx="104" cy="113" r="2" fill="#111827"/>
+        <!-- Bottom Text: TEBUIRENG -->
+        <text x="122" y="173" text-anchor="middle" fill="#352375" font-family="Georgia, serif" font-weight="700" font-size="16" letter-spacing="0.8">TEBUIRENG</text>
+      </svg>
+    `;
+
+    const DEFAULT_UNIT_YEAR_DATA = [
+      { unit: "Pondok Putri Tebuireng", tahun: 2025, n: 12, harian: 3.17, mingguan: 3.83, bulanan: 2.67, kelas: 67.5, lingk: 51.3, guru: 69.2, kary: 37.5, k_disiplin: 6, k_bentrok: 5, k_teladan: 4, k_motivasi: 3, k_aturan: 3, k_pimpinan: 2 },
+      { unit: "Pondok Putri Tebuireng", tahun: 2026, n: 11, harian: 3.45, mingguan: 3.91, bulanan: 2.91, kelas: 72.7, lingk: 57.7, guru: 73.2, kary: 40.9, k_disiplin: 5, k_bentrok: 6, k_teladan: 4, k_motivasi: 3, k_aturan: 3, k_pimpinan: 1 },
+      { unit: "SMA Trensains Tebuireng", tahun: 2025, n: 6, harian: 3.83, mingguan: 3.67, bulanan: 3.50, kelas: 53.3, lingk: 60.0, guru: 61.7, kary: 43.3, k_disiplin: 3, k_bentrok: 4, k_teladan: 2, k_motivasi: 2, k_aturan: 1, k_pimpinan: 1 },
+      { unit: "SMA Trensains Tebuireng", tahun: 2026, n: 16, harian: 3.63, mingguan: 3.69, bulanan: 3.38, kelas: 58.6, lingk: 62.1, guru: 60.6, kary: 47.0, k_disiplin: 8, k_bentrok: 7, k_teladan: 5, k_motivasi: 4, k_aturan: 4, k_pimpinan: 2 },
+      { unit: "Pesantren Sains Tebuireng (Putri)", tahun: 2025, n: 5, harian: 3.80, mingguan: 3.80, bulanan: 4.20, kelas: 78.0, lingk: 79.0, guru: 77.0, kary: 64.0, k_disiplin: 2, k_bentrok: 2, k_teladan: 1, k_motivasi: 1, k_aturan: 1, k_pimpinan: 1 },
+      { unit: "Pesantren Sains Tebuireng (Putri)", tahun: 2026, n: 16, harian: 3.81, mingguan: 3.94, bulanan: 3.44, kelas: 62.2, lingk: 68.9, guru: 66.0, kary: 43.4, k_disiplin: 7, k_bentrok: 6, k_teladan: 4, k_motivasi: 4, k_aturan: 3, k_pimpinan: 1 },
+      { unit: "SMP Sains Tebuireng", tahun: 2025, n: 7, harian: 3.86, mingguan: 3.71, bulanan: 4.14, kelas: 72.9, lingk: 78.6, guru: 76.4, kary: 68.6, k_disiplin: 3, k_bentrok: 3, k_teladan: 1, k_motivasi: 2, k_aturan: 1, k_pimpinan: 0 },
+      { unit: "SMP Sains Tebuireng", tahun: 2026, n: 13, harian: 4.08, mingguan: 3.85, bulanan: 4.23, kelas: 76.2, lingk: 79.5, guru: 78.1, kary: 72.3, k_disiplin: 5, k_bentrok: 5, k_teladan: 2, k_motivasi: 3, k_aturan: 2, k_pimpinan: 1 },
+      { unit: "Pesantren Sains Tebuireng (Putra)", tahun: 2025, n: 5, harian: 3.20, mingguan: 3.60, bulanan: 3.40, kelas: 61.0, lingk: 65.0, guru: 58.0, kary: 52.0, k_disiplin: 3, k_bentrok: 2, k_teladan: 2, k_motivasi: 2, k_aturan: 1, k_pimpinan: 1 },
+      { unit: "Pesantren Sains Tebuireng (Putra)", tahun: 2026, n: 13, harian: 2.69, mingguan: 3.62, bulanan: 3.00, kelas: 46.1, lingk: 61.2, guru: 52.3, kary: 35.4, k_disiplin: 7, k_bentrok: 6, k_teladan: 4, k_motivasi: 5, k_aturan: 4, k_pimpinan: 2 },
+      { unit: "MA SS Tebuireng", tahun: 2025, n: 10, harian: 2.50, mingguan: 4.50, bulanan: 4.30, kelas: 38.3, lingk: 36.5, guru: 38.0, kary: 19.5, k_disiplin: 8, k_bentrok: 0, k_teladan: 3, k_motivasi: 7, k_aturan: 6, k_pimpinan: 0 },
+      { unit: "MA SS Tebuireng", tahun: 2026, n: 7, harian: 3.14, mingguan: 4.57, bulanan: 3.86, kelas: 28.4, lingk: 28.3, guru: 22.9, kary: 18.0, k_disiplin: 2, k_bentrok: 3, k_teladan: 0, k_motivasi: 3, k_aturan: 1, k_pimpinan: 1 },
+      { unit: "SMA AWH", tahun: 2025, n: 8, harian: 4.38, mingguan: 4.13, bulanan: 2.75, kelas: 47.5, lingk: 32.5, guru: 40.0, kary: 6.3, k_disiplin: 4, k_bentrok: 4, k_teladan: 4, k_motivasi: 2, k_aturan: 2, k_pimpinan: 2 },
+      { unit: "SMA AWH", tahun: 2026, n: 6, harian: 4.67, mingguan: 4.33, bulanan: 3.17, kelas: 52.5, lingk: 30.0, guru: 34.2, kary: 5.0, k_disiplin: 3, k_bentrok: 3, k_teladan: 3, k_motivasi: 2, k_aturan: 2, k_pimpinan: 1 },
+      { unit: "MTs Salafiyah Syafi'iyah", tahun: 2025, n: 6, harian: 3.67, mingguan: 2.67, bulanan: 2.33, kelas: 38.3, lingk: 40.0, guru: 43.3, kary: 11.7, k_disiplin: 4, k_bentrok: 3, k_teladan: 3, k_motivasi: 2, k_aturan: 2, k_pimpinan: 1 },
+      { unit: "MTs Salafiyah Syafi'iyah", tahun: 2026, n: 7, harian: 3.43, mingguan: 2.71, bulanan: 2.57, kelas: 44.3, lingk: 46.4, guru: 39.3, kary: 12.9, k_disiplin: 4, k_bentrok: 3, k_teladan: 4, k_motivasi: 3, k_aturan: 2, k_pimpinan: 1 },
+      { unit: "Madrasah Muallimin Hasyim Asy'ari (MMHA)", tahun: 2025, n: 5, harian: 3.60, mingguan: 3.60, bulanan: 1.60, kelas: 88.0, lingk: 42.0, guru: 72.0, kary: 8.0, k_disiplin: 2, k_bentrok: 3, k_teladan: 2, k_motivasi: 1, k_aturan: 2, k_pimpinan: 1 },
+      { unit: "Madrasah Muallimin Hasyim Asy'ari (MMHA)", tahun: 2026, n: 7, harian: 3.71, mingguan: 3.86, bulanan: 1.71, kelas: 86.4, lingk: 49.3, guru: 70.0, kary: 4.3, k_disiplin: 3, k_bentrok: 4, k_teladan: 3, k_motivasi: 2, k_aturan: 2, k_pimpinan: 1 },
+      { unit: "MTs Sains Salahuddin Wahid", tahun: 2025, n: 5, harian: 4.20, mingguan: 3.80, bulanan: 3.40, kelas: 68.0, lingk: 72.0, guru: 58.0, kary: 44.0, k_disiplin: 2, k_bentrok: 3, k_teladan: 2, k_motivasi: 1, k_aturan: 1, k_pimpinan: 0 },
+      { unit: "MTs Sains Salahuddin Wahid", tahun: 2026, n: 6, harian: 4.33, mingguan: 4.17, bulanan: 3.17, kelas: 64.2, lingk: 69.6, guru: 57.1, kary: 38.3, k_disiplin: 2, k_bentrok: 3, k_teladan: 2, k_motivasi: 1, k_aturan: 1, k_pimpinan: 1 },
+      { unit: "Pondok Putra Tebuireng", tahun: 2025, n: 3, harian: 2.67, mingguan: 3.33, bulanan: 2.67, kelas: 50.0, lingk: 45.0, guru: 60.0, kary: 10.0, k_disiplin: 2, k_bentrok: 2, k_teladan: 2, k_motivasi: 2, k_aturan: 1, k_pimpinan: 1 },
+      { unit: "Pondok Putra Tebuireng", tahun: 2026, n: 7, harian: 2.43, mingguan: 3.00, bulanan: 2.43, kelas: 42.9, lingk: 37.9, guru: 49.3, kary: 16.4, k_disiplin: 4, k_bentrok: 4, k_teladan: 3, k_motivasi: 3, k_aturan: 3, k_pimpinan: 1 },
+      { unit: "MA Sains Putri Tebuireng", tahun: 2025, n: 5, harian: 4.20, mingguan: 4.20, bulanan: 2.40, kelas: 63.0, lingk: 65.0, guru: 56.0, kary: 4.0, k_disiplin: 3, k_bentrok: 0, k_teladan: 3, k_motivasi: 2, k_aturan: 0, k_pimpinan: 0 },
+      { unit: "MA Sains Putri Tebuireng", tahun: 2026, n: 4, harian: 3.50, mingguan: 3.00, bulanan: 1.25, kelas: 50.0, lingk: 50.0, guru: 35.6, kary: 15.0, k_disiplin: 2, k_bentrok: 2, k_teladan: 2, k_motivasi: 1, k_aturan: 1, k_pimpinan: 1 },
+      { unit: "SMP AWH", tahun: 2025, n: 4, harian: 3.75, mingguan: 3.75, bulanan: 3.25, kelas: 47.5, lingk: 47.5, guru: 40.0, kary: 15.0, k_disiplin: 2, k_bentrok: 2, k_teladan: 2, k_motivasi: 1, k_aturan: 1, k_pimpinan: 0 },
+      { unit: "SMP AWH", tahun: 2026, n: 5, harian: 3.80, mingguan: 3.80, bulanan: 3.60, kelas: 51.0, lingk: 50.0, guru: 43.0, kary: 20.0, k_disiplin: 2, k_bentrok: 2, k_teladan: 2, k_motivasi: 1, k_aturan: 1, k_pimpinan: 1 },
+      { unit: "Pesantren Tebuireng Kesamben Putri", tahun: 2025, n: 2, harian: 4.50, mingguan: 4.50, bulanan: 4.00, kelas: 87.5, lingk: 87.5, guru: 87.5, kary: 25.0, k_disiplin: 1, k_bentrok: 1, k_teladan: 0, k_motivasi: 0, k_aturan: 0, k_pimpinan: 0 },
+      { unit: "Pesantren Tebuireng Kesamben Putri", tahun: 2026, n: 1, harian: 4.00, mingguan: 4.00, bulanan: 4.00, kelas: 84.0, lingk: 84.0, guru: 84.0, kary: 25.0, k_disiplin: 0, k_bentrok: 0, k_teladan: 0, k_motivasi: 0, k_aturan: 0, k_pimpinan: 0 },
+      { unit: "Ma'had Aly Hasyim Asy'ari (Putra)", tahun: 2025, n: 1, harian: 3.00, mingguan: 4.00, bulanan: 4.00, kelas: 80.0, lingk: 80.0, guru: 80.0, kary: 80.0, k_disiplin: 0, k_bentrok: 1, k_teladan: 0, k_motivasi: 0, k_aturan: 0, k_pimpinan: 0 },
+      { unit: "Ma'had Aly Hasyim Asy'ari (Putri)", tahun: 2025, n: 1, harian: 4.00, mingguan: 4.00, bulanan: 4.00, kelas: 80.0, lingk: 80.0, guru: 80.0, kary: 80.0, k_disiplin: 0, k_bentrok: 0, k_teladan: 0, k_motivasi: 0, k_aturan: 0, k_pimpinan: 0 }
+    ];
+
+    const ALL_UNITS = [
+      "Pondok Putri Tebuireng", "SMA Trensains Tebuireng", "Pesantren Sains Tebuireng (Putri)",
+      "SMP Sains Tebuireng", "Pesantren Sains Tebuireng (Putra)", "MA SS Tebuireng",
+      "SMA AWH", "MTs Salafiyah Syafi'iyah", "Madrasah Muallimin Hasyim Asy'ari (MMHA)",
+      "MTs Sains Salahuddin Wahid", "Pondok Putra Tebuireng", "MA Sains Putri Tebuireng",
+      "SMP AWH", "Pesantren Tebuireng Kesamben Putri",
+      "Ma'had Aly Hasyim Asy'ari (Putra)", "Ma'had Aly Hasyim Asy'ari (Putri)"
+    ];
+
+    const MONTHS = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+
+    const MONTHLY_EMPIRICAL = {
+      2025: {
+        Juli:      { n: 19, ef: 68.1, kelas: 60.4, lingk: 55.2, guru: 60.9, kary: 27.6 },
+        Agustus:   { n: 20, ef: 73.3, kelas: 48.4, lingk: 44.8, guru: 44.5, kary: 24.6 },
+        September: { n: 15, ef: 69.8, kelas: 57.8, lingk: 50.7, guru: 53.8, kary: 25.0 },
+        Oktober:   { n: 11, ef: 63.0, kelas: 58.9, lingk: 50.5, guru: 58.2, kary: 40.0 },
+        November:  { n: 19, ef: 73.7, kelas: 60.3, lingk: 59.2, guru: 57.1, kary: 33.7 },
+        Desember:  { n: 1,  ef: 73.3, kelas: 80.0, lingk: 80.0, guru: 80.0, kary: 80.0 }
+      },
+      2026: {
+        Januari:   { n: 8,  ef: 81.7, kelas: 70.6, lingk: 66.9, guru: 64.4, kary: 47.5 },
+        Februari:  { n: 9,  ef: 59.3, kelas: 51.7, lingk: 51.9, guru: 49.8, kary: 29.8 },
+        Maret:     { n: 3,  ef: 68.9, kelas: 51.7, lingk: 71.7, guru: 73.3, kary: 50.0 },
+        April:     { n: 11, ef: 72.1, kelas: 54.3, lingk: 53.6, guru: 50.1, kary: 22.7 },
+        Mei:       { n: 8,  ef: 79.2, kelas: 70.6, lingk: 54.4, guru: 59.4, kary: 20.0 },
+        Juli:      { n: 18, ef: 61.9, kelas: 56.0, lingk: 47.0, guru: 58.8, kary: 24.2 },
+        Agustus:   { n: 21, ef: 64.8, kelas: 56.6, lingk: 58.1, guru: 50.0, kary: 28.0 },
+        September: { n: 16, ef: 75.0, kelas: 58.6, lingk: 63.1, guru: 62.6, kary: 42.0 },
+        Oktober:   { n: 24, ef: 73.1, kelas: 68.5, lingk: 67.5, guru: 70.8, kary: 52.3 },
+        November:  { n: 1,  ef: 86.7, kelas: 90.0, lingk: 90.0, guru: 80.0, kary: 60.0 }
+      }
+    };
+
+    const STORAGE_KEY_DATA = "SEPBA_V2_UNIT_DATA_2025_2028";
+    const STORAGE_KEY_SUBMISSIONS = "SEPBA_V2_CUSTOM_SUBMISSIONS";
+    const STORAGE_KEY_SANTRI = "SEPBA_V2_SANTRI_STATS";
+    const STORAGE_KEY_CLOUD = "SEPBA_V2_CLOUD_URL";
+    const STORAGE_KEY_LOGO_ELP = "SEPBA_V2_LOGO_ELP";
+    const DEFAULT_CLOUD_URL = "https://script.google.com/macros/s/AKfycbxdrq1RKI2_gs6eBeDX1Urb7JaBhOqKJHUDzcvBY4UZS26JGMznMJDDQ3DS8Zk6DHOO/exec";
+
+    let UNIT_YEAR_DATA = JSON.parse(localStorage.getItem(STORAGE_KEY_DATA)) || JSON.parse(JSON.stringify(DEFAULT_UNIT_YEAR_DATA));
+    let CUSTOM_SUBMISSIONS = JSON.parse(localStorage.getItem(STORAGE_KEY_SUBMISSIONS)) || [];
+    let santriStats = JSON.parse(localStorage.getItem(STORAGE_KEY_SANTRI)) || { count: 142, sumConf: 142 * 3.62, sumSupp: 142 * 3.84 };
+    const savedCloudUrl = localStorage.getItem(STORAGE_KEY_CLOUD);
+    let cloudEndpoint = savedCloudUrl !== null ? savedCloudUrl : DEFAULT_CLOUD_URL;
+
+    let charts = {};
+    let currentStep = 1;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applySavedLogos();
+      document.getElementById('cloud-url').value = cloudEndpoint;
+      updateCloudBadge(Boolean(cloudEndpoint));
+      populateUnitSelects();
+      updateSantriUI();
+      renderDashboard();
+    });
+
+    function applySavedLogos() {
+      const savedElp = localStorage.getItem(STORAGE_KEY_LOGO_ELP);
+      document.querySelectorAll('[data-logo-slot="elp"]').forEach(slot => {
+        if (savedElp) {
+          slot.innerHTML = `<img src="${savedElp}" alt="Logo Tim Penggiat Bahasa ELP Tebuireng" class="w-full h-full object-contain" />`;
+        } else {
+          slot.innerHTML = SVG_LOGO_ELP;
+        }
+      });
+    }
+
+    function uploadCustomLogo(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        localStorage.setItem(STORAGE_KEY_LOGO_ELP, e.target.result);
+        applySavedLogos();
+        showToast("Logo ELP Tebuireng berhasil diperbarui & disimpan!");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveAllLocal() {
+      localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(UNIT_YEAR_DATA));
+      localStorage.setItem(STORAGE_KEY_SUBMISSIONS, JSON.stringify(CUSTOM_SUBMISSIONS));
+      localStorage.setItem(STORAGE_KEY_SANTRI, JSON.stringify(santriStats));
+    }
+
+    function updateCloudBadge(connected) {
+      const badge = document.getElementById('storage-badge');
+      badge.innerText = connected ? "☁️ Google Sheets + Lokal Aktif" : "💾 Tersimpan Lokal (localStorage)";
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-msg').innerText = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 4000);
+    }
+
+    function populateUnitSelects() {
+      ['f-unit', 's-unit'].forEach(id => {
+        const sel = document.getElementById(id);
+        sel.innerHTML = ALL_UNITS.map(u => `<option value="${u}">${u}</option>`).join('');
+      });
+    }
+
+    function switchTab(tab) {
+      ['dashboard', 'form', 'santri', 'sop', 'audit'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          btn.className = "nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-amber-400 text-slate-950 shadow";
+        } else {
+          btn.className = "nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-white hover:bg-white/10";
+        }
+      });
+      if (tab === 'dashboard') renderDashboard();
+    }
+
+    function goToFormWithYear() {
+      const yr = document.getElementById('filter-year').value;
+      if (yr !== 'ALL') document.getElementById('f-tahun').value = yr;
+      switchTab('form');
+    }
+
+    function printSop() {
+      document.body.classList.add('printing-sop');
+      window.print();
+      setTimeout(() => document.body.classList.remove('printing-sop'), 500);
+    }
+
+    function openCloudModal() {
+      document.getElementById('cloud-modal').classList.remove('hidden');
+    }
+
+    function closeCloudModal() {
+      document.getElementById('cloud-modal').classList.add('hidden');
+    }
+
+    async function saveAndTestConnector() {
+      const url = document.getElementById('cloud-url').value.trim();
+      if (!url) {
+        localStorage.setItem(STORAGE_KEY_CLOUD, "");
+        cloudEndpoint = "";
+        updateCloudBadge(false);
+        showToast("URL dikosongkan. Aplikasi berjalan dalam mode penyimpanan lokal.");
+        return;
+      }
+      cloudEndpoint = url;
+      localStorage.setItem(STORAGE_KEY_CLOUD, url);
+      updateCloudBadge(true);
+      try {
+        await fetch(cloudEndpoint, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: 'ping', timestamp: new Date().toISOString() })
+        });
+        showToast("URL Google Apps Script disimpan & sinyal uji koneksi terkirim!");
+      } catch (err) {
+        showToast("URL tersimpan, namun gagal menghubungi server (periksa koneksi internet).");
+      }
+    }
+
+    async function pushToCloud(payload) {
+      if (!cloudEndpoint) return;
+      try {
+        await fetch(cloudEndpoint, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {
+        console.warn("Offline fallback active:", err);
+      }
+    }
+
+    function copyGASCode() {
+      const code = document.getElementById('gas-code-block').innerText;
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast("Kode Code.gs Google Apps Script berhasil disalin!");
+      } catch (err) {
+        showToast("Gagal menyalin otomatis. Silakan salin teks secara manual.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function exportFullBackupJSON() {
+      const payload = {
+        app: "SEPBA 2.0 — ELP Tebuireng",
+        exportedAt: new Date().toISOString(),
+        unitYearData: UNIT_YEAR_DATA,
+        customSubmissions: CUSTOM_SUBMISSIONS,
+        santriStats: santriStats
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `SEPBA_2_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("File Backup JSON berhasil diunduh!");
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.unitYearData)) {
+            showToast("Format file JSON tidak valid.");
+            return;
+          }
+          UNIT_YEAR_DATA = parsed.unitYearData;
+          CUSTOM_SUBMISSIONS = Array.isArray(parsed.customSubmissions) ? parsed.customSubmissions : [];
+          if (parsed.santriStats) santriStats = parsed.santriStats;
+          saveAllLocal();
+          updateSantriUI();
+          renderDashboard();
+          showToast("Backup JSON berhasil dipulihkan ke aplikasi!");
+        } catch (err) {
+          showToast("Gagal membaca file JSON: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function openResetModal() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function confirmResetLocalData() {
+      UNIT_YEAR_DATA = JSON.parse(JSON.stringify(DEFAULT_UNIT_YEAR_DATA));
+      CUSTOM_SUBMISSIONS = [];
+      santriStats = { count: 142, sumConf: 142 * 3.62, sumSupp: 142 * 3.84 };
+      saveAllLocal();
+      updateSantriUI();
+      renderDashboard();
+      closeResetModal();
+      showToast("Data berhasil dikembalikan ke kondisi awal (204 laporan 2025–2026).");
+    }
+
+    function exportDashboardCSV() {
+      const rows = getAggregatedUnits(document.getElementById('filter-year').value);
+      const headers = ["Unit_Pendidikan", "Total_Laporan", "Skor_Harian", "Skor_Mingguan", "Skor_Bulanan", "Efektivitas_%", "Siswa_Kelas_%", "Siswa_Lingkungan_%", "Guru_%", "Karyawan_%"];
+      const csvLines = [headers.join(",")];
+      rows.forEach(r => {
+        csvLines.push([
+          `"${r.unit.replace(/"/g, '""')}"`,
+          r.n, r.harian.toFixed(2), r.mingguan.toFixed(2), r.bulanan.toFixed(2),
+          r.efektivitas.toFixed(1), r.kelas.toFixed(1), r.lingk.toFixed(1), r.guru.toFixed(1), r.kary.toFixed(1)
+        ].join(","));
+      });
+      const blob = new Blob([csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `SEPBA_2_Rekap_Unit_${document.getElementById('filter-year').value}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Rekap CSV berhasil diunduh!");
+    }
+
+    // =========================================================================
+    // 3. DATA AGGREGATION & DASHBOARD RENDERING
+    // =========================================================================
+    function getAggregatedUnits(yearFilter) {
+      const filtered = yearFilter === 'ALL'
+        ? UNIT_YEAR_DATA
+        : UNIT_YEAR_DATA.filter(d => String(d.tahun) === String(yearFilter));
+
+      return ALL_UNITS.map(unitName => {
+        const items = filtered.filter(d => d.unit === unitName);
+        const allItems = UNIT_YEAR_DATA.filter(d => d.unit === unitName);
+        const countByYr = yr => allItems.filter(d => d.tahun === yr).reduce((s, d) => s + d.n, 0);
+
+        const totalN = items.reduce((s, d) => s + d.n, 0);
+        if (totalN === 0) {
+          return {
+            unit: unitName, n: 0,
+            n25: countByYr(2025), n26: countByYr(2026), n27: countByYr(2027), n28: countByYr(2028),
+            harian: 0, mingguan: 0, bulanan: 0, efektivitas: 0,
+            kelas: 0, lingk: 0, guru: 0, kary: 0,
+            k_disiplin: 0, k_bentrok: 0, k_teladan: 0, k_motivasi: 0, k_aturan: 0, k_pimpinan: 0
+          };
+        }
+
+        const wAvg = key => items.reduce((s, d) => s + d[key] * d.n, 0) / totalN;
+        const sumKey = key => items.reduce((s, d) => s + (d[key] || 0), 0);
+
+        const h = wAvg('harian');
+        const m = wAvg('mingguan');
+        const b = wAvg('bulanan');
+        const ef = ((h + m + b) / 3 / 5) * 100;
+
+        return {
+          unit: unitName,
+          n: totalN,
+          n25: countByYr(2025),
+          n26: countByYr(2026),
+          n27: countByYr(2027),
+          n28: countByYr(2028),
+          harian: h,
+          mingguan: m,
+          bulanan: b,
+          efektivitas: ef,
+          kelas: wAvg('kelas'),
+          lingk: wAvg('lingk'),
+          guru: wAvg('guru'),
+          kary: wAvg('kary'),
+          k_disiplin: sumKey('k_disiplin'),
+          k_bentrok: sumKey('k_bentrok'),
+          k_teladan: sumKey('k_teladan'),
+          k_motivasi: sumKey('k_motivasi'),
+          k_aturan: sumKey('k_aturan'),
+          k_pimpinan: sumKey('k_pimpinan')
+        };
+      });
+    }
+
+    function renderDashboard() {
+      const yearFilter = document.getElementById('filter-year').value;
+      const metric = document.getElementById('filter-metric').value;
+      const searchQ = document.getElementById('search-unit').value.toLowerCase().trim();
+
+      const allAgg = getAggregatedUnits(yearFilter);
+      const activeRows = allAgg.filter(r => r.n > 0);
+      const totalReports = activeRows.reduce((s, r) => s + r.n, 0);
+
+      // Global year split
+      const tot25 = UNIT_YEAR_DATA.filter(d => d.tahun === 2025).reduce((s, d) => s + d.n, 0);
+      const tot26 = UNIT_YEAR_DATA.filter(d => d.tahun === 2026).reduce((s, d) => s + d.n, 0);
+      const tot2728 = UNIT_YEAR_DATA.filter(d => d.tahun === 2027 || d.tahun === 2028).reduce((s, d) => s + d.n, 0);
+      document.getElementById('header-total-reports').innerText = tot25 + tot26 + tot2728;
+
+      // Toggle empty year banner
+      const emptyBanner = document.getElementById('empty-year-banner');
+      if (totalReports === 0) {
+        emptyBanner.classList.remove('hidden');
+        document.getElementById('empty-year-title').innerText = `Belum Ada Laporan Masuk untuk Tahun ${yearFilter}`;
+      } else {
+        emptyBanner.classList.add('hidden');
+      }
+
+      // KPI Cards
+      const wGlobal = key => totalReports > 0 ? activeRows.reduce((s, r) => s + r[key] * r.n, 0) / totalReports : 0;
+      const gHarian = wGlobal('harian');
+      const gMingguan = wGlobal('mingguan');
+      const gBulanan = wGlobal('bulanan');
+      const gEf = wGlobal('efektivitas');
+      const gKelas = wGlobal('kelas');
+      const gLingk = wGlobal('lingk');
+      const gGuru = wGlobal('guru');
+      const gKary = wGlobal('kary');
+
+      document.getElementById('kpi-reports').innerText = totalReports;
+      document.getElementById('kpi-reports-sub').innerText = `${activeRows.length} Unit Aktif`;
+      document.getElementById('kpi-year-split').innerText = `2025: ${tot25} • 2026: ${tot26} • 2027–28: ${tot2728}`;
+
+      document.getElementById('kpi-efektivitas').innerText = `${gEf.toFixed(1)}%`;
+      document.getElementById('kpi-skor-raw').innerText = `(${((gHarian + gMingguan + gBulanan) / 3).toFixed(2)} / 5.00)`;
+      document.getElementById('kpi-freq-breakdown').innerText = `Harian ${gHarian.toFixed(2)} • Mingguan ${gMingguan.toFixed(2)} • Bulanan ${gBulanan.toFixed(2)}`;
+
+      document.getElementById('kpi-siswa').innerText = `${gLingk.toFixed(1)}%`;
+      document.getElementById('kpi-kelas-sub').innerText = `Kelas: ${gKelas.toFixed(1)}%`;
+
+      document.getElementById('kpi-guru').innerText = `${gGuru.toFixed(1)}%`;
+      document.getElementById('kpi-kary-sub').innerText = `Karyawan: ${gKary.toFixed(1)}%`;
+
+      // Render Table
+      const filteredTable = allAgg
+        .filter(r => r.unit.toLowerCase().includes(searchQ))
+        .sort((a, b) => b[metric] - a[metric]);
+
+      const tbody = document.getElementById('unit-table-body');
+      tbody.innerHTML = filteredTable.map(r => {
+        const badgeClass = r.n === 0
+          ? "bg-slate-100 text-slate-400"
+          : r.efektivitas >= 72
+            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+            : r.efektivitas >= 62
+              ? "bg-amber-50 text-amber-800 border border-amber-200"
+              : "bg-rose-50 text-rose-700 border border-rose-200";
+        return `
+          <tr onclick="openUnitModal('${r.unit.replace(/'/g, "\\'")}')" class="hover:bg-emerald-50/50 cursor-pointer transition">
+            <td class="py-3 px-4 font-bold text-slate-900">${r.unit}</td>
+            <td class="py-3 px-3 text-center text-slate-600 font-semibold">${r.n} <span class="text-[10px] text-slate-400">(${r.n25}/${r.n26}/${r.n27}/${r.n28})</span></td>
+            <td class="py-3 px-3 text-center">${r.n ? r.harian.toFixed(2) : '-'}</td>
+            <td class="py-3 px-3 text-center">${r.n ? r.mingguan.toFixed(2) : '-'}</td>
+            <td class="py-3 px-3 text-center">${r.n ? r.bulanan.toFixed(2) : '-'}</td>
+            <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeClass}">${r.n ? r.efektivitas.toFixed(1) + '%' : 'Belum ada'}</span></td>
+            <td class="py-3 px-3 text-center font-semibold">${r.n ? `${r.kelas.toFixed(0)}% / ${r.lingk.toFixed(0)}%` : '-'}</td>
+            <td class="py-3 px-3 text-center font-semibold">${r.n ? `${r.guru.toFixed(0)}% / ${r.kary.toFixed(0)}%` : '-'}</td>
+          </tr>
+        `;
+      }).join('');
+
+      updateCharts(activeRows, yearFilter, metric);
+    }
+
+    function updateCharts(rows, yearFilter, metric) {
+      const metricLabels = {
+        efektivitas: 'Indeks Efektivitas Program (%)',
+        lingk: 'Keaktifan Siswa di Lingkungan (%)',
+        kelas: 'Keaktifan Siswa di Kelas/Kamar (%)',
+        guru: 'Keteladanan Guru & Pembina (%)',
+        kary: 'Partisipasi Karyawan (%)'
+      };
+
+      // 1. Unit Horizontal Bar Chart
+      const sorted = [...rows].sort((a, b) => b[metric] - a[metric]);
+      document.getElementById('chart-unit-title').innerText = `Perbandingan ${metricLabels[metric]} (${yearFilter === 'ALL' ? '2025–2028' : 'Tahun ' + yearFilter})`;
+
+      if (charts.unit) charts.unit.destroy();
+      charts.unit = new Chart(document.getElementById('unitChart'), {
+        type: 'bar',
+        data: {
+          labels: sorted.map(r => r.unit),
+          datasets: [{
+            label: metricLabels[metric],
+            data: sorted.map(r => Number(r[metric].toFixed(1))),
+            backgroundColor: sorted.map(r => r[metric] >= 70 ? '#047857' : r[metric] >= 55 ? '#d97706' : '#e11d48'),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { min: 0, max: 100 } }
+        }
+      });
+
+      // 2. Ecosystem Radar Chart
+      const totalReports = rows.reduce((s, r) => s + r.n, 0);
+      const wAvg = key => totalReports > 0 ? Number((rows.reduce((s, r) => s + r[key] * r.n, 0) / totalReports).toFixed(1)) : 0;
+
+      if (charts.ecosystem) charts.ecosystem.destroy();
+      charts.ecosystem = new Chart(document.getElementById('ecosystemChart'), {
+        type: 'radar',
+        data: {
+          labels: ['Siswa (Kelas)', 'Siswa (Lingk.)', 'Guru & Pembina', 'Karyawan'],
+          datasets: [{
+            label: 'Keaktifan (%)',
+            data: [wAvg('kelas'), wAvg('lingk'), wAvg('guru'), wAvg('kary')],
+            backgroundColor: 'rgba(4, 120, 87, 0.18)',
+            borderColor: '#047857',
+            pointBackgroundColor: '#d97706',
+            pointRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              min: 0,
+              max: 100,
+              ticks: { stepSize: 25, backdropColor: 'transparent', font: { size: 10 } }
+            }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      // 3. Monthly Trend Line Chart (Jan–Des)
+      document.getElementById('monthly-chart-title').innerText =
+        `Tren Dinamika Bulanan Januari – Desember (${yearFilter === 'ALL' ? 'Gabungan 2025–2028' : 'Tahun ' + yearFilter})`;
+
+      const monthlySeries = MONTHS.map(m => {
+        let sumN = 0, sumEf = 0, sumLingk = 0, sumGuru = 0, sumKary = 0;
+        const yearsToCheck = yearFilter === 'ALL' ? [2025, 2026, 2027, 2028] : [Number(yearFilter)];
+        yearsToCheck.forEach(yr => {
+          if (MONTHLY_EMPIRICAL[yr] && MONTHLY_EMPIRICAL[yr][m]) {
+            const rec = MONTHLY_EMPIRICAL[yr][m];
+            sumN += rec.n;
+            sumEf += rec.ef * rec.n;
+            sumLingk += rec.lingk * rec.n;
+            sumGuru += rec.guru * rec.n;
+            sumKary += rec.kary * rec.n;
+          }
+          CUSTOM_SUBMISSIONS.filter(c => Number(c.tahun) === yr && c.bulan === m).forEach(c => {
+            sumN += 1;
+            sumEf += c.efektivitas;
+            sumLingk += c.lingk;
+            sumGuru += c.guru;
+            sumKary += c.kary;
+          });
+        });
+        if (sumN === 0) return { ef: null, lingk: null, guru: null, kary: null };
+        return {
+          ef: Number((sumEf / sumN).toFixed(1)),
+          lingk: Number((sumLingk / sumN).toFixed(1)),
+          guru: Number((sumGuru / sumN).toFixed(1)),
+          kary: Number((sumKary / sumN).toFixed(1))
+        };
+      });
+
+      if (charts.monthly) charts.monthly.destroy();
+      charts.monthly = new Chart(document.getElementById('monthlyTrendChart'), {
+        type: 'line',
+        data: {
+          labels: MONTHS,
+          datasets: [
+            {
+              label: 'Indeks Efektivitas Program (%)',
+              data: monthlySeries.map(d => d.ef),
+              borderColor: '#312e81',
+              backgroundColor: 'rgba(49, 46, 129, 0.08)',
+              tension: 0.3,
+              spanGaps: true,
+              borderWidth: 2.5,
+              pointRadius: 4
+            },
+            {
+              label: 'Keaktifan Siswa Lingkungan (%)',
+              data: monthlySeries.map(d => d.lingk),
+              borderColor: '#047857',
+              backgroundColor: 'rgba(4, 120, 87, 0.08)',
+              tension: 0.3,
+              spanGaps: true,
+              borderWidth: 2.5,
+              pointRadius: 4
+            },
+            {
+              label: 'Keteladanan Guru & Pembina (%)',
+              data: monthlySeries.map(d => d.guru),
+              borderColor: '#d97706',
+              tension: 0.3,
+              spanGaps: true,
+              borderWidth: 2,
+              pointRadius: 3.5
+            },
+            {
+              label: 'Partisipasi Karyawan (%)',
+              data: monthlySeries.map(d => d.kary),
+              borderColor: '#e11d48',
+              borderDash: [5, 4],
+              tension: 0.3,
+              spanGaps: true,
+              borderWidth: 2,
+              pointRadius: 3.5
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { min: 0, max: 100 } },
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+        }
+      });
+
+      // 4. Kendala Bar Chart
+      const kTotals = [
+        rows.reduce((s, r) => s + r.k_disiplin, 0),
+        rows.reduce((s, r) => s + r.k_bentrok, 0),
+        rows.reduce((s, r) => s + r.k_teladan, 0),
+        rows.reduce((s, r) => s + r.k_motivasi, 0),
+        rows.reduce((s, r) => s + r.k_aturan, 0),
+        rows.reduce((s, r) => s + r.k_pimpinan, 0)
+      ];
+
+      if (charts.kendala) charts.kendala.destroy();
+      charts.kendala = new Chart(document.getElementById('kendalaChart'), {
+        type: 'bar',
+        data: {
+          labels: ['Disiplin Siswa', 'Bentrok Jadwal', 'Teladan Guru/Kary.', 'Motivasi Menurun', 'Aturan Belum Efektif', 'Dukungan Pimpinan'],
+          datasets: [{
+            label: 'Frekuensi Laporan',
+            data: kTotals,
+            backgroundColor: ['#e11d48', '#d97706', '#312e81', '#0284c7', '#64748b', '#9333ea'],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      // 5. Skill Distribution Chart
+      if (charts.skill) charts.skill.destroy();
+      charts.skill = new Chart(document.getElementById('skillChart'), {
+        type: 'bar',
+        data: {
+          labels: ['Speaking', 'Vocabulary', 'Listening', 'Writing', 'Reading (V2)', 'Grammar (V2)'],
+          datasets: [{
+            label: 'Cakupan Program (%)',
+            data: [89.2, 68.1, 41.7, 22.5, 0, 0],
+            backgroundColor: ['#047857', '#059669', '#0d9488', '#d97706', '#e11d48', '#e11d48'],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { min: 0, max: 100 } }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 4. UNIT DIAGNOSTIC MODAL
+    // =========================================================================
+    function openUnitModal(unitName) {
+      const yearFilter = document.getElementById('filter-year').value;
+      const agg = getAggregatedUnits(yearFilter).find(r => r.unit === unitName);
+      if (!agg) return;
+
+      document.getElementById('modal-unit-name').innerText = unitName;
+
+      let diagnosis = "";
+      if (agg.n === 0) {
+        diagnosis = "Belum terdapat laporan untuk periode ini. Segera lakukan input laporan melalui Form Evaluasi V2.0.";
+      } else if (agg.kary < 25 && agg.lingk < 50) {
+        diagnosis = "<strong>Gap Ekosistem Dewasa:</strong> Rendahnya partisipasi karyawan (" + agg.kary.toFixed(0) + "%) dan pemodelan guru (" + agg.guru.toFixed(0) + "%) menghambat keaktifan santri di area luar kelas (" + agg.lingk.toFixed(0) + "%). Terapkan <em>5 Functional Daily Survival Phrases</em> di kantin, koperasi, dan asrama.";
+      } else if (agg.bulanan < 3.0) {
+        diagnosis = "<strong>Hambatan Kalender Bulanan:</strong> Skor program bulanan rendah (" + agg.bulanan.toFixed(2) + "/5.00) akibat bentrok jadwal pesantren. Integrasikan lomba/penampilan bahasa ke dalam acara rutin unit yang sudah ada.";
+      } else {
+        diagnosis = "<strong>Kinerja Ekosistem Sehat:</strong> Sinergi antara keteladanan pembina (" + agg.guru.toFixed(0) + "%) dan keaktifan santri di lingkungan (" + agg.lingk.toFixed(0) + "%) berjalan baik. Pertahankan sistem tutor sebaya dan audit bukti dokumentasi bulanan.";
+      }
+
+      document.getElementById('modal-unit-body').innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+          <div class="p-2.5 rounded-xl bg-slate-50 border">
+            <span class="text-[10px] text-slate-400 block">Efektivitas</span>
+            <strong class="text-sm text-emerald-800">${agg.n ? agg.efektivitas.toFixed(1) + '%' : '-'}</strong>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border">
+            <span class="text-[10px] text-slate-400 block">Siswa Lingk.</span>
+            <strong class="text-sm text-amber-700">${agg.n ? agg.lingk.toFixed(1) + '%' : '-'}</strong>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border">
+            <span class="text-[10px] text-slate-400 block">Guru/Pembina</span>
+            <strong class="text-sm text-indigo-800">${agg.n ? agg.guru.toFixed(1) + '%' : '-'}</strong>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border">
+            <span class="text-[10px] text-slate-400 block">Karyawan</span>
+            <strong class="text-sm text-rose-700">${agg.n ? agg.kary.toFixed(1) + '%' : '-'}</strong>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-slate-800 leading-relaxed">
+          ${diagnosis}
+        </div>
+        <div class="text-[11px] text-slate-500">
+          Distribusi Laporan: <strong>2025:</strong> ${agg.n25} • <strong>2026:</strong> ${agg.n26} • <strong>2027:</strong> ${agg.n27} • <strong>2028:</strong> ${agg.n28}
+        </div>
+      `;
+      document.getElementById('unit-modal').classList.remove('hidden');
+    }
+
+    function closeUnitModal() {
+      document.getElementById('unit-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 5. FORM WIZARD V2.0 & SANTRI SURVEY LOGIC
+    // =========================================================================
+    function toggleLanguageBlocks() {
+      const arabOn = document.getElementById('lang-arab').checked;
+      const engOn = document.getElementById('lang-inggris').checked;
+      document.getElementById('block-arab').classList.toggle('hidden', !arabOn);
+      document.getElementById('block-inggris').classList.toggle('hidden', !engOn);
+    }
+
+    function calcSampling() {
+      const total = Math.max(1, Number(document.getElementById('samp-total').value) || 1);
+      const aktif = Math.min(total, Math.max(0, Number(document.getElementById('samp-aktif').value) || 0));
+      const pct = Math.round((aktif / total) * 100);
+      document.getElementById('samp-result').innerText = pct;
+      return pct;
+    }
+
+    function applySamplingToLingk() {
+      const pct = calcSampling();
+      document.getElementById('f-lingk').value = pct;
+      showToast(`Hasil observasi (${pct}%) diterapkan ke Keaktifan Lingkungan.`);
+    }
+
+    function changeStep(delta) {
+      const next = currentStep + delta;
+      if (next < 1 || next > 5) return;
+      if (delta > 0 && currentStep === 1) {
+        if (!document.getElementById('f-nama').value.trim() || !document.getElementById('f-email').value.trim()) {
+          showToast("Harap lengkapi Nama Lengkap dan Email Pelapor terlebih dahulu.");
+          return;
+        }
+        if (!document.getElementById('lang-arab').checked && !document.getElementById('lang-inggris').checked) {
+          showToast("Pilih minimal satu bahasa target (Bahasa Arab atau Bahasa Inggris).");
+          return;
+        }
+      }
+      currentStep = next;
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById(`form-step-${i}`).classList.toggle('hidden', i !== currentStep);
+      }
+      document.getElementById('step-indicator').innerText = currentStep;
+      document.getElementById('step-progress').style.width = `${currentStep * 20}%`;
+      document.getElementById('btn-prev').classList.toggle('hidden', currentStep === 1);
+      document.getElementById('btn-next').classList.toggle('hidden', currentStep === 5);
+      document.getElementById('btn-submit').classList.toggle('hidden', currentStep !== 5);
+    }
+
+    function submitFormV2(event) {
+      event.preventDefault();
+      const arabOn = document.getElementById('lang-arab').checked;
+      const engOn = document.getElementById('lang-inggris').checked;
+
+      let hScores = [], mScores = [], bScores = [];
+      if (arabOn) {
+        hScores.push(Number(document.getElementById('arab-harian').value));
+        mScores.push(Number(document.getElementById('arab-mingguan').value));
+        bScores.push(Number(document.getElementById('arab-bulanan').value));
+      }
+      if (engOn) {
+        hScores.push(Number(document.getElementById('eng-harian').value));
+        mScores.push(Number(document.getElementById('eng-mingguan').value));
+        bScores.push(Number(document.getElementById('eng-bulanan').value));
+      }
+
+      const avg = arr => arr.reduce((a, b) => a + b, 0) / arr.length;
+      const harian = avg(hScores);
+      const mingguan = avg(mScores);
+      const bulanan = avg(bScores);
+      const efektivitas = ((harian + mingguan + bulanan) / 3 / 5) * 100;
+
+      const unit = document.getElementById('f-unit').value;
+      const bulan = document.getElementById('f-bulan').value;
+      const tahun = Number(document.getElementById('f-tahun').value);
+      const kelas = Number(document.getElementById('f-kelas').value);
+      const lingk = Number(document.getElementById('f-lingk').value);
+      const guru = Number(document.getElementById('f-guru').value);
+      const kary = Number(document.getElementById('f-kary').value);
+
+      const kendalaChecked = Array.from(document.querySelectorAll('.kendala-check:checked')).map(el => el.value);
+
+      // Update or append in UNIT_YEAR_DATA
+      let existing = UNIT_YEAR_DATA.find(d => d.unit === unit && d.tahun === tahun);
+      if (existing) {
+        const newN = existing.n + 1;
+        existing.harian = (existing.harian * existing.n + harian) / newN;
+        existing.mingguan = (existing.mingguan * existing.n + mingguan) / newN;
+        existing.bulanan = (existing.bulanan * existing.n + bulanan) / newN;
+        existing.kelas = (existing.kelas * existing.n + kelas) / newN;
+        existing.lingk = (existing.lingk * existing.n + lingk) / newN;
+        existing.guru = (existing.guru * existing.n + guru) / newN;
+        existing.kary = (existing.kary * existing.n + kary) / newN;
+        existing.n = newN;
+        kendalaChecked.forEach(k => { existing[`k_${k}`] = (existing[`k_${k}`] || 0) + 1; });
+      } else {
+        UNIT_YEAR_DATA.push({
+          unit, tahun, n: 1,
+          harian, mingguan, bulanan, kelas, lingk, guru, kary,
+          k_disiplin: kendalaChecked.includes('disiplin') ? 1 : 0,
+          k_bentrok: kendalaChecked.includes('bentrok') ? 1 : 0,
+          k_teladan: kendalaChecked.includes('teladan') ? 1 : 0,
+          k_motivasi: kendalaChecked.includes('motivasi') ? 1 : 0,
+          k_aturan: kendalaChecked.includes('aturan') ? 1 : 0,
+          k_pimpinan: kendalaChecked.includes('pimpinan') ? 1 : 0
+        });
+      }
+
+      const submissionRecord = {
+        type: 'laporan',
+        nama: document.getElementById('f-nama').value.trim(),
+        email: document.getElementById('f-email').value.trim(),
+        jabatan: document.getElementById('f-jabatan').value,
+        unit, bulan, tahun,
+        harian: Number(harian.toFixed(2)),
+        mingguan: Number(mingguan.toFixed(2)),
+        bulanan: Number(bulanan.toFixed(2)),
+        efektivitas: Number(efektivitas.toFixed(1)),
+        kelas, lingk, guru, kary,
+        metode: document.getElementById('f-metode').value,
+        pimpinan: document.getElementById('f-pimpinan').value,
+        kendala: kendalaChecked.join(', '),
+        aksi: document.getElementById('f-aksi').value.trim(),
+        bukti: document.getElementById('f-bukti').value.trim()
+      };
+
+      CUSTOM_SUBMISSIONS.push(submissionRecord);
+      saveAllLocal();
+      pushToCloud(submissionRecord);
+
+      // Reset wizard to step 1 & navigate to Dashboard
+      document.getElementById('eval-form').reset();
+      toggleLanguageBlocks();
+      calcSampling();
+      currentStep = 1;
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById(`form-step-${i}`).classList.toggle('hidden', i !== 1);
+      }
+      document.getElementById('step-indicator').innerText = "1";
+      document.getElementById('step-progress').style.width = "20%";
+      document.getElementById('btn-prev').classList.add('hidden');
+      document.getElementById('btn-next').classList.remove('hidden');
+      document.getElementById('btn-submit').classList.add('hidden');
+
+      document.getElementById('filter-year').value = String(tahun);
+      switchTab('dashboard');
+      showToast(`Laporan ${unit} (${bulan} ${tahun}) berhasil disimpan permanen!`);
+    }
+
+    function updateSantriUI() {
+      document.getElementById('santri-count').innerText = santriStats.count;
+      document.getElementById('santri-conf-avg').innerText = (santriStats.sumConf / santriStats.count).toFixed(2);
+      document.getElementById('santri-supp-avg').innerText = (santriStats.sumSupp / santriStats.count).toFixed(2);
+    }
+
+    function submitSantriSurvey(event) {
+      event.preventDefault();
+      const unit = document.getElementById('s-unit').value;
+      const tahun = Number(document.getElementById('s-tahun').value);
+      const conf = Number(document.getElementById('s-conf').value);
+      const supp = Number(document.getElementById('s-supp').value);
+      const fav = document.getElementById('s-fav').value;
+
+      santriStats.count += 1;
+      santriStats.sumConf += conf;
+      santriStats.sumSupp += supp;
+      saveAllLocal();
+      updateSantriUI();
+      pushToCloud({ type: 'santri', unit, tahun, conf, supp, fav });
+      showToast("Terima kasih! Suara santri berhasil direkam & disimpan.");
+    }
+  </script>
+</body>
+</html>
